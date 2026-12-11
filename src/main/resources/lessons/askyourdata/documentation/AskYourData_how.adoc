@@ -1,0 +1,17 @@
+== How Ask PetBuddy works
+
+image::images/ask-your-data-flow.svg[The question goes to the model, the SQL comes back to the browser, and the browser sends it to the server to run,align=left]
+
+. You type a question in the chat.
+. The shop sends your question to the model, together with instructions: the table names, who is
+  signed in, and the rule "only show the signed-in customer's own orders".
+. The model answers with one SQL query. The chat shows it to you, so you can see what it will do.
+. You press *Run*. Your browser sends the SQL back to the shop's server.
+. The server runs the SQL with the shop's database account and shows you the rows.
+
+This "write the query, then run it" design is popular: users like to see the query, and developers
+like that the model never touches the database directly. But look at step 4 again. What does the
+server run: the SQL the model wrote, or the SQL that arrived in the request?
+
+And look at step 5: the shop's account can read and write every table. The only thing that keeps
+Jerry inside his own orders is a sentence in the model's instructions.

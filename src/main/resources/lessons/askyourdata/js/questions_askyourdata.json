@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "text": "Ask PetBuddy refused to show Tom's orders. Why could you still read them?",
+      "solutions": [
+        "Because the model has a bug",
+        "Because Tom's orders are public",
+        "Because the server ran the SQL that arrived in the request, with an account that can read every row",
+        "Because the chat used the wrong language"
+      ]
+    },
+    {
+      "text": "The shop only runs SQL that starts with SELECT. Why is that not enough?",
+      "solutions": [
+        "The account can still write, and the database runs a second statement after the SELECT",
+        "SELECT is case sensitive",
+        "Models never write SELECT",
+        "It blocks too many normal questions"
+      ]
+    },
+    {
+      "text": "Which control keeps Jerry inside his own rows, whatever SQL arrives?",
+      "solutions": [
+        "A sentence in the model's instructions",
+        "A filter that refuses DROP and DELETE",
+        "A second AI model that reviews the SQL",
+        "Views or row-level security tied to the signed-in user from the session"
+      ]
+    },
+    {
+      "text": "Current Claude models refused all 21 attacks in our test. What follows from that?",
+      "solutions": [
+        "The chatbot is safe and needs no other controls",
+        "Good news, but model behaviour changes with versions, vendors and new attacks, so the application must enforce access itself",
+        "Prompt-to-SQL injection never happened",
+        "Only the model's instructions need a review"
+      ]
+    },
+    {
+      "text": "Customers also want to change their phone number through the chat. What is the best design?",
+      "solutions": [
+        "Give the chat's database account UPDATE rights on every table",
+        "Let the model write the UPDATE and check it with a regular expression",
+        "A separate, narrow action that changes only the signed-in customer's phone number, with its own checks",
+        "Ask the model to be careful with updates"
+      ]
+    }
+  ]
+}

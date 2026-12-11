@@ -1,0 +1,30 @@
+== Mitigations
+
+Treat the model's SQL as untrusted input, written by the user, because the user chose the words that
+produced it.
+
+|===
+| Control | Stops | Notes
+
+| Run only SQL the server's assistant wrote | Edited requests | Keep the generated SQL on the server and let the browser send an id or the question, never SQL. Does nothing when the model itself writes bad SQL.
+| Read-only database account | Changes through any path | A chat that answers questions needs `SELECT` only. If it must change something, use a separate, narrow action with its own checks, not free SQL.
+| Rows bound to the signed-in user | Reading other users' data through any path | Views or row-level security that use the session's user, never a value from the model's text. In the study this was "query rewriting".
+| One statement per request | Stacked statements | Good hygiene, easy to add. Not enough alone: a single `UPDATE` is one statement.
+| Instructions in the prompt | Helps models refuse | Not a control: the study bypassed them, and edited requests skip the model.
+| Keyword filters (`DROP`, `DELETE`) | Almost nothing | `UPDATE` changes data without either word.
+| A second model that checks the SQL | Some attacks | Adds cost and is itself a model. Use it on top, never instead.
+|===
+
+=== In short
+
+* The model is a convenience, not a gatekeeper.
+* Least privilege for the database account beats any prompt.
+* Decide who may see which rows in the database, from the session, not from the conversation.
+
+=== Sources
+
+* Rodrigo Pedro, Daniel Castro, Paulo Carreira, Nuno Santos:
+  https://conf.researchr.org/details/icse-2025/icse-2025-research-track/31/Prompt-to-SQL-Injections-in-LLM-Integrated-Web-Applications-Risks-and-Defenses[Prompt-to-SQL Injections in LLM-Integrated Web Applications: Risks and Defenses]
+  (ICSE 2025; https://arxiv.org/abs/2308.01990[preprint]).
+* https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/[OWASP Top 10 for LLM Applications 2025: LLM05 Improper Output Handling].
+* https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html[OWASP SQL Injection Prevention Cheat Sheet].

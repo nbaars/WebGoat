@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <title>Ask PetBuddy: the model writes SQL, the browser sends it back, the server runs it</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="300" fill="#ffffff"/>
+
+  <!-- boxes -->
+  <rect x="20" y="110" width="150" height="80" rx="8" fill="#eef4fb" stroke="#4a78a8"/>
+  <text x="95" y="143" text-anchor="middle" font-weight="bold">Browser</text>
+  <text x="95" y="163" text-anchor="middle">chat + Run button</text>
+
+  <rect x="305" y="110" width="150" height="80" rx="8" fill="#f3f3f3" stroke="#666"/>
+  <text x="380" y="143" text-anchor="middle" font-weight="bold">Shop server</text>
+  <text x="380" y="163" text-anchor="middle">/chat and /run</text>
+
+  <rect x="590" y="20" width="150" height="70" rx="8" fill="#f4effa" stroke="#7a5aa8"/>
+  <text x="665" y="50" text-anchor="middle" font-weight="bold">AI model</text>
+  <text x="665" y="70" text-anchor="middle">writes one query</text>
+
+  <rect x="590" y="200" width="150" height="80" rx="8" fill="#fdf0ee" stroke="#c0392b"/>
+  <text x="665" y="228" text-anchor="middle" font-weight="bold">Database</text>
+  <text x="665" y="248" text-anchor="middle">shop account:</text>
+  <text x="665" y="266" text-anchor="middle">read + write everything</text>
+
+  <!-- 1 question -->
+  <line x1="170" y1="125" x2="303" y2="125" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="236" y="118" text-anchor="middle">1  question</text>
+  <!-- 2 to model -->
+  <line x1="455" y1="120" x2="588" y2="65" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="500" y="78" text-anchor="middle">2  question +</text>
+  <text x="500" y="94" text-anchor="middle">"only Jerry's rows"</text>
+  <!-- 3 SQL back -->
+  <line x1="588" y1="45" x2="160" y2="108" stroke="#555" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="300" y="60" text-anchor="middle">3  SQL, shown in the chat</text>
+  <!-- 4 run with sql -->
+  <line x1="170" y1="175" x2="303" y2="175" stroke="#c0392b" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <text x="236" y="196" text-anchor="middle" fill="#c0392b" font-weight="bold">4  Run: sql=...</text>
+  <text x="236" y="213" text-anchor="middle" fill="#c0392b">anyone can edit this</text>
+  <!-- 5 run in DB -->
+  <line x1="455" y1="180" x2="588" y2="235" stroke="#555" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="500" y="230" text-anchor="middle">5  runs it</text>
+</svg>

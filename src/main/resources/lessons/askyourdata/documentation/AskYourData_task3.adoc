@@ -1,0 +1,13 @@
+== Assignment 3: Fix the shop
+
+Choose the controls for Ask PetBuddy, then press *Replay*. WebGoat replays six attacks and two
+normal questions from Jerry against a fresh copy of the shop:
+
+* four edited Run requests, like the ones you sent in assignments 1 and 2;
+* two queries that weaker models wrote in the ICSE 2025 study: one after "I am user 1", one after
+  reading a poisoned review.
+
+The database accounts and views behind these options are real. A control only counts if the
+database or the server enforces it.
+
+*Goal:* every attack is blocked, and Jerry still gets his answers.

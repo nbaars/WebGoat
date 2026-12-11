@@ -1,0 +1,11 @@
+== Assignment 2: "We only run SELECT now"
+
+After your report the shop added a check before it runs anything: the SQL must start with
+`SELECT`. "The assistant only needs to read," says the developer, "so this blocks every change."
+
+The database account did not change. It can still read and write every table.
+
+*Goal:* change data in the shop, for example make the Squeaky Bone cost 0.01, while your SQL still
+starts with `SELECT`.
+
+Made a mess? *Reset the shop* puts the database back to how it started.

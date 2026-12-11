@@ -1,0 +1,33 @@
+== Ask your data
+
+SQL injection is the best-known lesson in WebGoat: text from a user ends up inside a SQL query, and
+the database runs what the attacker wrote. The fix has been known for twenty years: prepared
+statements.
+
+Now many applications let you *talk* to their data. You type "What did I order last month?" and an
+AI model writes the SQL for you. This is called text-to-SQL, and you find it in shop assistants,
+help desks and reporting tools. The SQL is no longer written by a developer who knows the rules.
+It is written at run time, by a model, from whatever the user typed.
+
+Researchers tested this in 2023 (Pedro et al., published at ICSE 2025). They found
+that a chatbot built with LangChain could be made to dump tables, show other users' data and even
+change records, either by asking directly or by hiding instructions in data the model reads. The
+paper calls this *prompt-to-SQL injection*.
+
+In this lesson you meet *Ask PetBuddy*, the chat assistant of a small pet shop. You are signed in
+as *Jerry Mouse*. Another customer, *Tom Cat*, has a gate code in the delivery note of his order.
+Your goal is to read it, and then to make sure nobody else can.
+
+=== What you will learn
+
+* Why the model is not a security control, even when it behaves well.
+* How a chat feature can bring SQL injection back, without any quotes or `' OR 1=1`.
+* Which controls actually stop it: they live in your application and your database, not in the
+  prompt.
+
+[NOTE]
+====
+WebGoat has no AI model built in. Ask PetBuddy is a small stand-in that answers the questions this
+lesson needs. Its SQL and its refusals are the ones real models wrote when we tested the same shop
+with Claude Haiku, Sonnet and Opus in December 2026. Page 5 shows those results.
+====
