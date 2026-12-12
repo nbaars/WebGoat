@@ -1,0 +1,5 @@
+== Assignment: controls that do not depend on the model
+
+The measurements show that the same attack can succeed on one model and fail on the next. A control
+that only works when the model refuses is therefore not a control. Match each scenario to the
+control that stops it even when the model obeys the attacker.
