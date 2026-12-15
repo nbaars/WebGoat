@@ -1,0 +1,14 @@
+title: WebGoat developer blog
+description: How we build OWASP WebGoat with AI. Our setup, checks and tests, with real pull requests as examples.
+theme: minima
+baseurl: /WebGoat
+url: https://webgoat.github.io
+permalink: /blog/:year/:month/:title/
+future: false
+exclude:
+  - README.md
+minima:
+  social_links:
+    github: WebGoat/WebGoat
+header_pages:
+  - blog/index.md
