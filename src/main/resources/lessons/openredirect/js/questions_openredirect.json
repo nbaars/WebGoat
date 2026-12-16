@@ -35,6 +35,15 @@
         "Allowing any https URL",
         "Lowercasing the URL then trusting it"
       ]
+    },
+    {
+      "text": "In CVE-2026-129108 (Grails Spring Security REST), what did the unchecked OAuth callback hand to the attacker's URL?",
+      "solutions": [
+        "Nothing; it only made phishing easier",
+        "A freshly issued REST access token",
+        "The OAuth client secret",
+        "The user's password"
+      ]
     }
   ]
 }

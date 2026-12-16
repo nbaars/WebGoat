@@ -1,0 +1,44 @@
+== OAuth callback leaks the access token
+
+So far every task only _simulated_ a redirect. This one is real: the browser follows the redirect, and
+something valuable goes along with it.
+
+GoatShop lets customers log in with their GoatID account. Its login link looks like this:
+
+----
+/WebGoat/OpenRedirect/oauth/authenticate/goatprovider?callback=/WebGoat/OpenRedirect/oauth/done
+----
+
+.What happens when you click it
+. GoatShop stores the `callback` for your login. *It does not check it.*
+. GoatShop sends you to GoatID, which asks whether GoatShop may sign you in.
+. You click *Allow*. GoatID sends a one-time code back to GoatShop.
+. GoatShop exchanges the code, issues a fresh GoatShop *access token* and redirects the browser to
+  the stored callback with the token appended: `302 Location: <callback>?access_token=<token>`.
+
+With the default callback the token lands on GoatShop's own page, where it belongs. But the callback
+is just a parameter in a link, and anyone can make such a link.
+
+This is the bug behind CVE-2026-129108 in Apache Grails Spring Security REST (see the next pages). It
+is the step from "open redirect helps phishing" to "open redirect is account takeover": no second
+redirect is needed, the application itself hands the token to the attacker's URL.
+
+=== Your task
+
+. Craft a GoatShop login link that makes GoatShop deliver the token to *your* WebWolf landing page:
+  webWolfLink:landing[target=landing,noLink]. Imagine you send this link to a colleague. Here you play both parts.
+. Open your link and click *Allow* at GoatID.
+. Find the token on the webWolfLink:Requests[target=requests] page of WebWolf. Every request to the landing
+  page is logged there, including the query string.
+. Use the token in the GoatShop API console below to call `GET /OpenRedirect/oauth/api/me` as the
+  "victim", then submit the token.
+
+[NOTE]
+====
+WebGoat puts the token in the *query string*. A token in the fragment (`#access_token=...`) is never
+sent to a server, so it would not show up in WebWolf's request log. A fragment does *not* make this
+safe, though: JavaScript on the attacker's page can read `location.hash` and send it anywhere.
+
+The advisory does not say where Grails put the token. The query string is WebGoat's choice for this
+task.
+====
