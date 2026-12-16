@@ -6,13 +6,17 @@ package org.owasp.webgoat.lessons.xss.stored;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.springframework.stereotype.Component;
 
+@LessonTags(level = Level.INTERMEDIATE, topics = {Topic.XSS})
 @Component
 public class CrossSiteScriptingStored extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A3;
+    return Category.INJECTION;
   }
 
   @Override

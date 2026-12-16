@@ -21,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.owasp.webgoat.container.lessons.Assignment;
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
 import org.owasp.webgoat.container.session.Course;
@@ -58,7 +59,7 @@ public class LessonMenuServiceTest {
     when(l2.getTitle()).thenReturn("AA");
     when(lessonTracker.isLessonSolved()).thenReturn(false);
     when(course.getLessons(any())).thenReturn(List.of(l1, l2));
-    when(course.getCategories()).thenReturn(List.of(Category.A1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
     when(userTracker.getLessonProgress(any(Lesson.class))).thenReturn(lessonTracker);
     when(userTrackerRepository.findByUser(any())).thenReturn(userTracker);
 
@@ -75,7 +76,7 @@ public class LessonMenuServiceTest {
     when(l1.getTitle()).thenReturn("ZA");
     when(lessonTracker.isLessonSolved()).thenReturn(true);
     when(course.getLessons(any())).thenReturn(List.of(l1));
-    when(course.getCategories()).thenReturn(List.of(Category.A1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
     when(userTracker.getLessonProgress(any(Lesson.class))).thenReturn(lessonTracker);
     when(userTrackerRepository.findByUser(any())).thenReturn(userTracker);
 
@@ -83,5 +84,22 @@ public class LessonMenuServiceTest {
         .perform(MockMvcRequestBuilders.get(URL_LESSONMENU_MVC))
         .andExpect(status().isOk()) // .andDo(print())
         .andExpect(jsonPath("$[0].children[0].complete", CoreMatchers.is(true)));
+  }
+
+  @Test
+  void userWithoutProgressSeesEveryLessonUnsolved() throws Exception {
+    Lesson l1 = Mockito.mock(Lesson.class);
+    when(l1.getTitle()).thenReturn("ZA");
+    when(l1.getId()).thenReturn("ZA");
+    when(l1.getAssignments()).thenReturn(List.of(new Assignment("ZAssignment", "/za", List.of())));
+    when(course.getLessons(any())).thenReturn(List.of(l1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
+    when(userTrackerRepository.findByUser(any())).thenReturn(null);
+
+    mockMvc
+        .perform(MockMvcRequestBuilders.get(URL_LESSONMENU_MVC))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].children[0].name", CoreMatchers.is("ZA")))
+        .andExpect(jsonPath("$[0].children[0].complete", CoreMatchers.is(false)));
   }
 }

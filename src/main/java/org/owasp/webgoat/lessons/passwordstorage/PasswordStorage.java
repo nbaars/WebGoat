@@ -6,14 +6,18 @@ package org.owasp.webgoat.lessons.passwordstorage;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.springframework.stereotype.Component;
 
+@LessonTags(level = Level.INTERMEDIATE, topics = {Topic.CRYPTOGRAPHY, Topic.AUTHENTICATION})
 @Component
 public class PasswordStorage extends Lesson {
 
   @Override
   protected Category getDefaultCategory() {
-    return Category.A2;
+    return Category.CRYPTOGRAPHIC_FAILURES;
   }
 
   @Override

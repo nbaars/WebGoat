@@ -6,14 +6,18 @@ package org.owasp.webgoat.lessons.csrf;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.springframework.stereotype.Component;
 
 /** Created by jason on 9/29/17. */
+@LessonTags(level = Level.INTERMEDIATE, topics = {Topic.REQUEST_FORGERY})
 @Component
 public class CSRF extends Lesson {
   @Override
   public Category getDefaultCategory() {
-    return Category.A5;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override

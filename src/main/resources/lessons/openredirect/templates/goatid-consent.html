@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>GoatID - Sign in to GoatShop</title>
+    <th:block th:replace="~{fragments/head :: styles}"></th:block>
+</head>
+<body class="wg-auth">
+<main class="wg-auth-card">
+    <h1 class="h4"><i class="bi bi-person-badge" aria-hidden="true"></i> GoatID</h1>
+    <div th:if="${pending}" class="d-flex flex-column gap-3">
+        <p class="mb-0">
+            <strong>GoatShop</strong> wants to sign you in with your GoatID account
+            <strong th:text="${username}">user</strong>.
+        </p>
+        <p class="small text-body-secondary mb-0">
+            GoatShop will get your name, e-mail address and shipping address.
+            (This is a pretend provider: no password is needed, it uses your WebGoat login.)
+        </p>
+        <form method="POST" th:action="@{/OpenRedirect/oauth/provider/approve}">
+            <button id="goatid-allow" type="submit" class="btn btn-success w-100">Allow</button>
+        </form>
+    </div>
+    <div th:unless="${pending}" class="alert alert-warning mb-0" role="alert">
+        No sign-in is in progress. Start again from the GoatShop login link in the lesson.
+    </div>
+</main>
+</body>
+</html>

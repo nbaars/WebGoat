@@ -6,6 +6,9 @@
 [cols="1,2,2", options="header"]
 |===
 |*Risk Factor* |*Recommended Mitigation* |*Security Impact*
+|Login callback / post-login redirect carrying a token |• Exact origin allow-list (parsed and canonicalized, as on the Prevent page) +
+• Never put tokens in the redirect URL: use a server-side session or an exchange code with PKCE +
+• Short token lifetime |Stops a crafted login link from delivering a fresh access token to the attacker (CVE-2026-129108)
 |OAuth code leak |• Exact redirect URI allow list +
 • No open redirect chain +
 • PKCE challenge verification |Prevents attackers from hijacking authorization codes and exchanging them for access/refresh tokens

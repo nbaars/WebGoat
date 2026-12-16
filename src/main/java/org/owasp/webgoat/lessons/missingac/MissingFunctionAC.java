@@ -6,8 +6,12 @@ package org.owasp.webgoat.lessons.missingac;
 
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.LessonTags;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.springframework.stereotype.Component;
 
+@LessonTags(level = Level.INTERMEDIATE, topics = {Topic.ACCESS_CONTROL})
 @Component
 public class MissingFunctionAC extends Lesson {
 
@@ -16,7 +20,7 @@ public class MissingFunctionAC extends Lesson {
 
   @Override
   public Category getDefaultCategory() {
-    return Category.A1;
+    return Category.BROKEN_ACCESS_CONTROL;
   }
 
   @Override

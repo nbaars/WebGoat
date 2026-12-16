@@ -14,7 +14,11 @@ import com.microsoft.playwright.Route;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FormData;
+import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.RequestOptions;
+import com.microsoft.playwright.options.SelectOption;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -134,6 +138,216 @@ class ShellUITest extends PlaywrightTest {
   }
 
   @Nested
+  @DisplayName("Lesson tags")
+  class Tags {
+
+    @Test
+    @DisplayName("a lesson shows its level, then its topics, under the title")
+    void lessonShowsLevelAndTopics(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.open(new LessonName("PromptInjection"));
+
+      assertThat(shell.lessonTags()).hasText(new String[] {"Intermediate", "AI", "Injection"});
+    }
+
+    @Test
+    @DisplayName("a challenge shows only its level, so the badges do not give the solution away")
+    void challengeShowsOnlyItsLevel(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.open(new LessonName("Challenge5"));
+
+      assertThat(shell.lessonTags()).hasText(new String[] {"Advanced"});
+    }
+
+    @Test
+    @DisplayName("the overviews have no badges")
+    void overviewsHaveNoTags(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.open(HTTP_BASICS);
+      assertThat(shell.lessonTags()).hasText(new String[] {"Beginner", "Basics"});
+
+      shell.openHash("reportCard");
+
+      assertThat(shell.lessonTags()).hasCount(0);
+    }
+  }
+
+  @Nested
+  @DisplayName("Paths")
+  class Paths {
+
+    @Test
+    @DisplayName("a new user sees every lesson, grouped by category")
+    void everyLessonByDefault(Browser browser) {
+      var shell = new ShellPage(Authentication.newUser(browser));
+      shell.open(HTTP_BASICS);
+
+      assertThat(shell.pathSwitcher()).containsText("Every lesson");
+      assertThat(shell.menuCategory("General")).isVisible();
+    }
+
+    @Test
+    @DisplayName("choosing a path shows only its lessons, in order, and stays after a reload")
+    void choosePath(Browser browser) {
+      var shell = new ShellPage(Authentication.newUser(browser));
+      shell.open(HTTP_BASICS);
+
+      shell.choosePath("New to web security");
+
+      assertThat(shell.pathSwitcher()).containsText("New to web security");
+      assertThat(shell.pathLessons().first()).hasText("WebGoat");
+      assertThat(shell.pathLessons()).hasCount(9);
+      assertThat(shell.menuCategory("General")).hasCount(0);
+      assertThat(shell.getPage().locator("#path-HttpBasics")).hasAttribute("aria-current", "page");
+
+      shell.getPage().reload();
+
+      assertThat(shell.pathSwitcher()).containsText("New to web security");
+      assertThat(shell.pathLessons()).hasCount(9);
+    }
+
+    @Test
+    @DisplayName("a lesson of the path opens from the menu, and 'Every lesson' in the switcher brings the categories back")
+    void openLessonAndGoBack(Browser browser) {
+      var shell = new ShellPage(Authentication.newUser(browser));
+      shell.open(HTTP_BASICS);
+      shell.choosePath("Show me the AI attacks");
+
+      shell.getPage().locator("#path-PromptInjection").click();
+
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#lesson/PromptInjection\\.lesson$"));
+      shell.choosePath("Every lesson");
+      assertThat(shell.pathSwitcher()).containsText("Every lesson");
+      assertThat(shell.menuCategory("General")).isVisible();
+    }
+  }
+
+  @Nested
+  @DisplayName("Path picker")
+  class PathPicker {
+
+    private ShellPage startPage(Browser browser) {
+      var page = Authentication.newUser(browser);
+      org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(
+          page, webGoatUrl("start.mvc"));
+      return new ShellPage(page);
+    }
+
+    @Test
+    @DisplayName("a new user lands on the path picker, without the menu")
+    void newUserSeesPicker(Browser browser) {
+      var shell = startPage(browser);
+
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#choosePath$"));
+      assertThat(shell.getPage().locator("#choose-path-title"))
+          .hasText("Where do you want to start?");
+      assertThat(shell.getPage().locator("#sidebar")).isHidden();
+      assertThat(shell.getPage().locator("#pick-first-steps"))
+          .hasAttribute("aria-pressed", "true");
+      assertThat(shell.getPage().locator(".wg-pick")).hasCount(4);
+      assertThat(shell.getPage().locator("#pick-everything .wg-tag"))
+          .hasText(Pattern.compile("^\\d+ lessons$"));
+    }
+
+    @Test
+    @DisplayName("starting a path opens its first lesson, and the next visit skips the picker")
+    void startPath(Browser browser) {
+      var shell = startPage(browser);
+
+      shell.getPage().locator("#pick-developer").click();
+      assertThat(shell.getPage().locator("#choose-path-picked")).hasText("I build web apps");
+      assertThat(shell.getPage().locator(".wg-choose-lessons li").first())
+          .containsText("SQL Injection (intro)");
+      shell.getPage().locator("#choose-path-start").click();
+
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#lesson/SqlInjection\\.lesson$"));
+      assertThat(shell.getPage().locator("#sidebar")).isVisible();
+      assertThat(shell.pathSwitcher()).containsText("I build web apps");
+
+      org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(
+          shell.getPage(), webGoatUrl("start.mvc"));
+      assertThat(shell.getPage())
+          .hasURL(Pattern.compile("#lesson/WebGoatIntroduction\\.lesson$"));
+    }
+
+    @Test
+    @DisplayName("skipping shows every lesson")
+    void skip(Browser browser) {
+      var shell = startPage(browser);
+
+      shell.getPage().locator("#choose-path-skip").click();
+
+      assertThat(shell.getLessonTitle()).hasText("WebGoat");
+      assertThat(shell.pathSwitcher()).containsText("Every lesson");
+      assertThat(shell.menuCategory("General")).isVisible();
+    }
+
+    private void importPathFile(ShellPage shell, String yaml) {
+      shell
+          .getPage()
+          .locator("#choose-path-file")
+          .setInputFiles(
+              new FilePayload(
+                  "workshop.yaml", "application/yaml", yaml.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    @DisplayName("a path file from a teacher becomes a card, and starting it follows that path")
+    void importPathFile(Browser browser) {
+      var shell = startPage(browser);
+
+      importPathFile(
+          shell,
+          """
+          title: Team workshop
+          description: The lessons we go through together.
+          lessons:
+            - SqlInjection
+            - LessonFromTheFuture
+            - PromptInjection
+          """);
+
+      assertThat(shell.getPage().locator("#choose-path-import-message"))
+          .containsText("Imported: Team workshop.");
+      assertThat(shell.getPage().locator("#choose-path-import-message"))
+          .containsText("LessonFromTheFuture");
+      assertThat(shell.getPage().locator(".wg-pick.selected")).containsText("Team workshop");
+      assertThat(shell.getPage().locator("#choose-path-picked")).hasText("Team workshop");
+
+      shell.getPage().locator("#choose-path-start").click();
+
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#lesson/SqlInjection\\.lesson$"));
+      assertThat(shell.pathSwitcher()).containsText("Team workshop");
+      assertThat(shell.pathLessons()).hasText(new String[] {"SQL Injection (intro)", "Indirect Prompt Injection (MCP)"});
+    }
+
+    @Test
+    @DisplayName("a file that is not a path file is refused with the reason")
+    void importInvalidFile(Browser browser) {
+      var shell = startPage(browser);
+
+      importPathFile(shell, "lessons: [SqlInjection]");
+
+      assertThat(shell.getPage().locator("#choose-path-import-message"))
+          .hasText("The file has no title.");
+      assertThat(shell.getPage().locator(".wg-pick")).hasCount(4);
+    }
+
+    @Test
+    @DisplayName("'Help me choose' in the path switcher opens the picker on the current path")
+    void reopenFromMenu(Browser browser) {
+      var shell = new ShellPage(Authentication.newUser(browser));
+      shell.open(HTTP_BASICS);
+      shell.choosePath("Show me the AI attacks");
+
+      shell.pathSwitcher().click();
+      shell.getPage().locator("#path-option-guide").click();
+
+      assertThat(shell.getPage().locator("#pick-ai")).hasAttribute("aria-pressed", "true");
+    }
+  }
+
+  @Nested
   @DisplayName("Narrow menu")
   class NarrowMenu {
 
@@ -191,7 +405,7 @@ class ShellUITest extends PlaywrightTest {
       var page = shell.getPage();
       page.locator("#menu-toggle").click();
 
-      shell.menuCategory("(A2) Cryptographic Failures").hover();
+      shell.menuCategory("(A4) Cryptographic Failures").hover();
       assertThat(shell.menuLesson("Cryptographic Basics")).isVisible();
       shell.menuLesson("Cryptographic Basics").click();
       assertThat(shell.getLessonTitle()).hasText("Cryptographic Basics");
@@ -232,7 +446,7 @@ class ShellUITest extends PlaywrightTest {
 
       page.mouse().move(900, 500);
       assertThat(shell.menuLesson("SQL Injection (intro)")).isHidden();
-      shell.menuCategory("(A3) Injection").focus();
+      shell.menuCategory("(A5) Injection").focus();
       assertThat(shell.menuLesson("SQL Injection (intro)")).isVisible();
     }
 
@@ -307,7 +521,7 @@ class ShellUITest extends PlaywrightTest {
               .evaluate("bar => getComputedStyle(bar, '::before').backgroundColor");
       assertThat(barColor).isEqualTo("rgb(74, 222, 128)");
 
-      shell.openCategory("(A7) Identity & Auth Failure");
+      shell.openCategory("(A7) Authentication Failures");
       assertThat(shell.menuEntry("Insecure Login").locator(".lesson-complete")).isVisible();
     }
 
@@ -721,6 +935,139 @@ class ShellUITest extends PlaywrightTest {
       users.getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("webgoat-admin")).click();
       assertThat(page.locator("#admin-detail-table")).containsText("HTTP Basics");
     }
+
+    @Test
+    @DisplayName("an admin downloads a path file that a student then imports")
+    void adminExportsPathFile(Browser browser) throws Exception {
+      var page = browser.newContext(new Browser.NewContextOptions().setLocale("en-US")).newPage();
+      var loginPage = new WebGoatLoginPage(page);
+      loginPage.open();
+      loginPage.login("webgoat-admin", "webgoat");
+      var shell = new ShellPage(page);
+      shell.openHash("adminPanel");
+
+      page.locator("#admin-tab-paths").click();
+      page.locator("#admin-path-start").selectOption(new SelectOption().setLabel("I build web apps"));
+      assertThat(page.locator("#admin-path-title")).hasValue("I build web apps");
+      page.locator("#admin-path-title").fill("Team workshop");
+      page.getByRole(
+              AriaRole.BUTTON,
+              new Page.GetByRoleOptions().setName("Remove SQL Injection (intro)").setExact(true))
+          .click();
+      page.locator("#admin-path-search").fill("XXE");
+      page.locator("#admin-path-results [data-lesson='XXE']").click();
+      assertThat(page.locator("#admin-path-lessons .wg-builder-title").last()).hasText("XXE");
+
+      var download = page.waitForDownload(() -> page.locator("#admin-path-download").click());
+
+      assertThat(download.suggestedFilename()).isEqualTo("team-workshop.yaml");
+      var yaml = Files.readString(download.path(), StandardCharsets.UTF_8);
+      assertThat(yaml)
+          .contains("title: Team workshop")
+          .contains("lessons:\n  - SqlInjectionMitigations")
+          .endsWith("  - XXE\n")
+          .doesNotContain("- SqlInjection\n");
+      assertThat(page.locator("#admin-path-message")).containsText("team-workshop.yaml");
+    }
+
+    @Test
+    @DisplayName("a path the admin builds from scratch is what a student follows after importing it")
+    void adminPathReachesStudent(Browser browser) {
+      var page = browser.newContext(new Browser.NewContextOptions().setLocale("en-US")).newPage();
+      var loginPage = new WebGoatLoginPage(page);
+      loginPage.open();
+      loginPage.login("webgoat-admin", "webgoat");
+      new ShellPage(page).openHash("adminPanel");
+      page.locator("#admin-tab-paths").click();
+
+      page.locator("#admin-path-title").fill("Friday workshop");
+      page.locator("#admin-path-description").fill("Tokens first, then the AI lesson.");
+      // The search matches lesson titles: lesson id -> what the admin types.
+      var searches =
+          new String[][] {
+            {"JWT", "JWT"}, {"IDOR", "Direct Object"}, {"PromptInjection", "Prompt Injection (MCP)"}
+          };
+      for (var search : searches) {
+        page.locator("#admin-path-search").fill(search[1]);
+        page.locator("#admin-path-results [data-lesson='" + search[0] + "']").click();
+      }
+      page.getByRole(
+              AriaRole.BUTTON,
+              new Page.GetByRoleOptions()
+                  .setName("Move Indirect Prompt Injection (MCP) up")
+                  .setExact(true))
+          .click();
+      var order =
+          new String[] {"JWT tokens", "Indirect Prompt Injection (MCP)", "Insecure Direct Object References"};
+      assertThat(page.locator("#admin-path-lessons .wg-builder-title")).hasText(order);
+
+      var download = page.waitForDownload(() -> page.locator("#admin-path-download").click());
+      assertThat(download.suggestedFilename()).isEqualTo("friday-workshop.yaml");
+
+      var student = new ShellPage(Authentication.newUser(browser));
+      org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(
+          student.getPage(), webGoatUrl("start.mvc"));
+      student.getPage().locator("#choose-path-file").setInputFiles(download.path());
+
+      var card = student.getPage().locator(".wg-pick.selected");
+      assertThat(card).containsText("Friday workshop");
+      assertThat(card).containsText("Tokens first, then the AI lesson.");
+      assertThat(card).containsText("3 lessons");
+      student.getPage().locator("#choose-path-start").click();
+
+      assertThat(student.getPage()).hasURL(Pattern.compile("#lesson/JWT\\.lesson$"));
+      assertThat(student.pathSwitcher()).containsText("Friday workshop");
+      assertThat(student.pathLessons()).hasText(order);
+
+      // The path is stored for the student, so it is still there after a reload.
+      student.getPage().reload();
+      assertThat(student.pathSwitcher()).containsText("Friday workshop");
+      assertThat(student.pathLessons()).hasText(order);
+    }
+
+    @Test
+    @DisplayName("the admin, who has no progress yet, gets the path picker with every lesson")
+    void adminLogsIn(Browser browser) {
+      var page = browser.newContext(new Browser.NewContextOptions().setLocale("en-US")).newPage();
+      var loginPage = new WebGoatLoginPage(page);
+      loginPage.open();
+      loginPage.login("webgoat-admin", "webgoat");
+
+      // No test picks a path for the admin, so the start page is the path picker.
+      assertThat(page).hasURL(Pattern.compile("#choosePath$"));
+      assertThat(page.locator("#pick-first-steps")).containsText("9 lessons");
+      assertThat(page.locator("#pick-developer")).containsText("12 lessons");
+    }
+
+    @Test
+    @DisplayName("when the session has ended, for example after a restart, the shell goes to login")
+    void endedSessionGoesToLogin(Browser browser) {
+      var shell = new ShellPage(Authentication.newUser(browser));
+      shell.open(HTTP_BASICS);
+      assertThat(shell.getLessonTitle()).hasText("HTTP Basics");
+
+      shell.getPage().context().clearCookies();
+      // Only the hash changes, so the page stays and its next request finds the session gone.
+      shell.getPage().evaluate("() => { location.hash = '#reportCard'; }");
+
+      assertThat(shell.getPage()).hasURL(Pattern.compile("/login$"));
+    }
+
+    @Test
+    @DisplayName("only an admin can make a path file")
+    void exportNeedsAdmin(Browser browser) {
+      var page = Authentication.tweety(browser);
+
+      assertThat(page.request().get(webGoatUrl("service/admin/lessons")).status()).isEqualTo(403);
+      var export =
+          page.request()
+              .post(
+                  webGoatUrl("service/admin/tracks/export"),
+                  RequestOptions.create()
+                      .setHeader("Content-Type", "application/json")
+                      .setData("{\"title\":\"x\",\"lessons\":[\"XXE\"]}"));
+      assertThat(export.status()).isEqualTo(403);
+    }
   }
 
   @Test
@@ -774,10 +1121,10 @@ class ShellUITest extends PlaywrightTest {
 
     var menu = shell.getMenu();
     assertThat(menu.locator(".wg-nav-heading"))
-        .hasText(new String[] {"OWASP Top 10", "More practice"});
+        .hasText(new String[] {"OWASP Top 10:2025", "More practice"});
     assertThat(menu.locator(".wg-nav-group").first()).containsText("Introduction");
 
-    var category = shell.menuCategory("(A7) Identity & Auth Failure");
+    var category = shell.menuCategory("(A7) Authentication Failures");
     assertThat(category).hasAttribute("aria-expanded", "true");
     assertThat(category.locator(".wg-nav-code")).hasText("A7");
     assertThat(category.locator(".wg-nav-code")).hasCSS("color", "rgb(255, 155, 140)");
@@ -795,5 +1142,53 @@ class ShellUITest extends PlaywrightTest {
     category.press("Enter");
     assertThat(category).hasAttribute("aria-expanded", "false");
     assertThat(category).isFocused();
+  }
+
+  @Test
+  @DisplayName("the lessons about trusting the browser sit in their OWASP Top 10 category")
+  void clientSideLessonsInTopTen(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.open(HTTP_BASICS);
+
+    assertThat(shell.menuCategory("Client side")).hasCount(0);
+
+    shell.openCategory("(A6) Insecure Design");
+    assertThat(shell.menuCategory("(A6) Insecure Design").locator(".wg-nav-code")).hasText("A6");
+    assertThat(shell.menuLesson("Bypass front-end restrictions")).isVisible();
+    assertThat(shell.menuLesson("HTML tampering")).isVisible();
+
+    shell.openCategory("(A1) Broken Access Control");
+    assertThat(shell.menuLesson("Client side filtering")).isVisible();
+  }
+
+  @Test
+  @DisplayName("lessons sit where the OWASP Top 10:2025 puts their weakness")
+  void owaspTop10Of2025(Browser browser) {
+    var shell = new ShellPage(Authentication.sylvester(browser));
+    shell.open(HTTP_BASICS);
+
+    // 2025 merges SSRF into Broken Access Control and lists CSRF, path traversal and open
+    // redirect there as well.
+    shell.openCategory("(A1) Broken Access Control");
+    for (var lesson :
+        List.of(
+            "Server-Side Request Forgery",
+            "Cross-Site Request Forgeries",
+            "Path traversal",
+            "Open Redirect Vulnerabilities")) {
+      assertThat(shell.menuLesson(lesson)).isVisible();
+    }
+
+    shell.openCategory("(A3) Software Supply Chain Failures");
+    assertThat(shell.menuLesson("Vulnerable Components")).isVisible();
+
+    shell.openCategory("(A7) Authentication Failures");
+    assertThat(shell.menuLesson("Hijack a session")).isVisible();
+    assertThat(shell.menuLesson("Spoofing an Authentication Cookie")).isVisible();
+
+    shell.openCategory("(A10) Mishandling of Exceptional Conditions");
+    assertThat(shell.menuCategory("(A10) Mishandling of Exceptional Conditions").locator(".wg-nav-code"))
+        .hasText("A10");
+    assertThat(shell.menuLesson("HTTP Parameter Pollution")).isVisible();
   }
 }
