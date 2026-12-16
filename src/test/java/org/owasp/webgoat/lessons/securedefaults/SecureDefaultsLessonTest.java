@@ -273,6 +273,29 @@ class SecureDefaultsLessonTest extends LessonTest {
     assertThat(chains.get(0).chain().getRequestMatcher().toString()).contains("/api/**");
   }
 
+  // --- The XML dependency of this lesson does not change WebGoat ---
+
+  @Test
+  void webGoatDoesNotAnswerInXml() throws Exception {
+    var adapter =
+        wac.getBean(
+            org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter
+                .class);
+    assertThat(adapter.getMessageConverters())
+        .noneMatch(
+            org.springframework.http.converter.xml.JacksonXmlHttpMessageConverter.class
+                ::isInstance);
+    mockMvc
+        .perform(
+            post("/SecureDefaults/chains/request")
+                .param("path", "/api/products")
+                .header(
+                    "Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"))
+        .andExpect(
+            org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+  }
+
   // --- Quiz ---
 
   @Test

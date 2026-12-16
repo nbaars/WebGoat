@@ -6,6 +6,8 @@ package org.owasp.webgoat.webwolf;
 
 import org.owasp.webgoat.container.UserInterceptor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.xml.JacksonXmlHttpMessageConverter;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
@@ -13,6 +15,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class MvcConfiguration implements WebMvcConfigurer {
+
+  /**
+   * jackson-dataformat-xml is on the classpath for the "Secure defaults" lesson only. Without this,
+   * Spring would answer in XML whenever a browser asks for it (its Accept header prefers
+   * application/xml over the wildcard), which breaks forms that are posted from another page.
+   */
+  @Override
+  public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
+    builder.configureMessageConvertersList(
+        converters -> converters.removeIf(JacksonXmlHttpMessageConverter.class::isInstance));
+  }
 
   @Override
   public void addResourceHandlers(ResourceHandlerRegistry registry) {
