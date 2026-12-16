@@ -11,3 +11,7 @@ setting that should have been hardened before go-live. Your job is to:
 * Find the misconfiguration via light reconnaissance,
 * Demonstrate the impact (exploit the weakness), and then
 * Note the remediation so it can be permanently fixed.
+
+TIP: This lesson is about settings at deployment time. For misconfigurations in *code*, where your
+own bean switches off a protection the framework gave you, see the
+link:start.mvc#lesson/SecureDefaults.lesson[Secure defaults you opt out of] lesson.

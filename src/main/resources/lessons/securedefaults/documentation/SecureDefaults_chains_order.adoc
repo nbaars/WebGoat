@@ -1,0 +1,43 @@
+== More chains: the first match wins
+
+With more than one chain, `FilterChainProxy` hands each request to the *first* chain whose
+`securityMatcher` matches it, and never looks at the others. The order comes from `@Order` on the
+beans. The shop team has a public product API and an admin API:
+
+[source,java]
+----
+@Bean @Order(1)
+SecurityFilterChain publicApi(HttpSecurity http) throws Exception {
+    return http.securityMatcher("/api/**")
+               .authorizeHttpRequests(a -> a.anyRequest().permitAll())   // public API
+               .build();
+}
+
+@Bean @Order(2)
+SecurityFilterChain adminApi(HttpSecurity http) throws Exception {
+    return http.securityMatcher("/api/admin/**")
+               .authorizeHttpRequests(a -> a.anyRequest().hasRole("ADMIN"))
+               .build();
+}
+----
+
+=== What Spring does catch
+
+Spring Security checks the chains at startup
+(https://github.com/spring-projects/spring-security/blob/2d74e6b24b7fd0423faf2fd76afa28cf160ab8a6/config/src/main/java/org/springframework/security/config/annotation/web/builders/WebSecurityFilterChainValidator.java#L49-L90[WebSecurityFilterChainValidator])
+and refuses to start in two cases:
+
+* a chain that matches any request is not the last one: "_... has already been configured, which
+  means that this filter chain ... will never get invoked_";
+* two chains have the *same* matcher: "_The FilterChainProxy contains two filter chains using the
+  matcher Or [PathPattern [/api/**]]_".
+
+It does not catch matchers that are *different but overlap*, like `/api/**` and `/api/admin/**`.
+The application above starts without a warning.
+
+=== Assignment
+
+You are a customer of the shop, without the `ADMIN` role. The API console below sends your request
+through the team's two chains, the way `FilterChainProxy` does, with Spring Security's own
+`PathPatternRequestMatcher`. The API has `/api/products`, `/api/orders` and, for admins,
+`/api/admin/users`. Get the admin user list.

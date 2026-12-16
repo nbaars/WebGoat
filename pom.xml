@@ -281,6 +281,23 @@
       <artifactId>snakeyaml</artifactId>
     </dependency>
     <!--
+      Only for the "Secure defaults you opt out of" lesson, which builds an XmlMapper on top of an
+      unhardened XMLInputFactory on purpose. Version managed by Spring Boot.
+      Woodstox is excluded: it registers itself as the JDK-wide XMLInputFactory, which changes how
+      the XXE lesson parses (its blind XXE assignment stops working). The JDK's own StAX parser is
+      just as vulnerable when it is handed to XmlFactory.
+    -->
+    <dependency>
+      <groupId>tools.jackson.dataformat</groupId>
+      <artifactId>jackson-dataformat-xml</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>com.fasterxml.woodstox</groupId>
+          <artifactId>woodstox-core</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <!--
       Spring Boot 4 uses Jackson 3 (tools.jackson) by default for the HTTP layer.
       Several lessons still use the Jackson 2 (com.fasterxml.jackson) ObjectMapper
       directly; keep Jackson 2 on the classpath alongside Jackson 3. Version is
