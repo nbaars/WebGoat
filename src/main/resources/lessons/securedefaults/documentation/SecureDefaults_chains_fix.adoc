@@ -1,0 +1,23 @@
+== Fix the order
+
+The most specific matcher has to come first: give it the lower `@Order`. Choose the `@Order` of both
+beans below. The lesson then sends three requests through the chains: a customer reads the
+products, a customer asks for the admin user list, and an admin asks for it.
+
+What if you leave `@Order` out, or give both beans the same value? Then Spring keeps the order in
+which the beans were registered. Measured on Spring Boot 4.2:
+
+* in one `@Configuration` class, that is the order of the `@Bean` methods in the file;
+* split over two classes, it follows the order in which component scanning finds the classes: with
+  `AaaApiConfig` and `ZzzAdminConfig` the admin API was public, after swapping the names it was not.
+
+Renaming a class should not change your security. Order chains explicitly, or use one chain whose
+`authorizeHttpRequests` lists the rules from specific to general:
+
+[source,java]
+----
+http.authorizeHttpRequests(a -> a
+        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+        .requestMatchers("/api/**").permitAll()
+        .anyRequest().authenticated());
+----
