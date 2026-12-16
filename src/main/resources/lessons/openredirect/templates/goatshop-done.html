@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>GoatShop</title>
+    <th:block th:replace="~{fragments/head :: styles}"></th:block>
+</head>
+<body class="wg-auth">
+<main class="wg-auth-card">
+    <h1 class="h4"><i class="bi bi-bag" aria-hidden="true"></i> GoatShop</h1>
+    <div class="alert alert-success" role="alert">
+        Signed in as <strong th:text="${username}">user</strong>.
+    </div>
+    <p class="small text-body-secondary mb-0">
+        GoatShop's front end now reads the access token from the address bar and uses it for its API calls.
+        That is the legitimate end of the flow. In the assignment you make the token go somewhere else.
+    </p>
+</main>
+</body>
+</html>

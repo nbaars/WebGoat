@@ -1,0 +1,49 @@
+== The "fix": a prefix check on the callback
+
+GoatShop's developers saw the report and shipped a fix in a hurry. Version 2 of the login endpoint
+only accepts a callback that is a path on GoatShop, or that starts with GoatShop's own origin:
+
+[source,java]
+----
+boolean allowed = callback.startsWith("/")
+    || callback.startsWith(GOATSHOP_ORIGIN); // for example "http://localhost:8080"
+----
+
+The legitimate login link still works:
+
+----
+/WebGoat/OpenRedirect/oauth/v2/authenticate/goatprovider?callback=/WebGoat/OpenRedirect/oauth/done
+----
+
+A callback of webWolfLink:landing[target=landing,noLink] is now rejected. But the check looks at how a *string*
+begins, not at the host a *browser* will go to. Remember the tricks from Task 2 and 3.
+
+=== Your task
+
+Get a token from the version 2 login onto your WebWolf landing page again, and submit it.
+
+=== The real fix
+
+Parse the callback and compare its whole origin, the way the fixed Grails versions use
+`grails.plugin.springsecurity.rest.oauth.allowedCallbackOrigins`:
+
+[source,java]
+----
+URI uri = new URI(callback);                  // reject what does not parse
+if (uri.getScheme() == null) {                // relative: must really be a path
+  return uri.getRawAuthority() == null && callback.startsWith("/");
+}
+if (uri.getRawUserInfo() != null) {           // no "goatshop@attacker" tricks
+  return false;
+}
+String origin = scheme + "://" + host + ":" + port;  // lower case, default port filled in
+return ALLOWED_CALLBACK_ORIGINS.contains(origin);    // exact match, no prefix or contains
+----
+
+Also reject backslashes and control characters: some browsers read `/\attacker.example` as
+`//attacker.example`. Once you solve this task, the output shows how this exact allow-list judges the
+callback you used.
+
+Even with the allow-list, ask whether the token has to be in the URL at all. URLs end up in
+browser history, proxy logs and `Referer` headers. A server-side session, or a short-lived one-time
+code that the front end exchanges (with PKCE) for the token, keeps the token out of the redirect.

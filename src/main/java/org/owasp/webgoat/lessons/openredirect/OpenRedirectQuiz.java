@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class OpenRedirectQuiz extends Quiz {
 
   public OpenRedirectQuiz() {
-    super("openredirect", 0, 2, 0, 0);
+    super("openredirect", 0, 2, 0, 0, 1);
   }
 
   @PostMapping("/OpenRedirect/quiz")
