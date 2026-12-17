@@ -80,6 +80,10 @@ public class SecureDefaultsLessonPage extends LessonPage {
     return getPage().locator("#sd-order-form ~ .attack-feedback");
   }
 
+  public Locator copyPromptButtons() {
+    return getPage().locator(".lesson-page-wrapper:visible .sd-prompt .sd-copy");
+  }
+
   public void solveQuiz() {
     Page page = getPage();
     page.waitForSelector("[data-quiz] input[name='question_0_solution']");

@@ -11,3 +11,14 @@
 .sd-order {
     margin-bottom: 0.5rem;
 }
+
+.listingblock.sd-prompt {
+    position: relative;
+}
+
+.listingblock.sd-prompt .sd-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+}
