@@ -94,6 +94,9 @@ public class SecureDefaultsLessonUITest extends PlaywrightTest {
     assertThat(lessonPage.orderFeedback()).containsText("only admins get the user list");
 
     lessonPage.navigateTo(10);
+    assertThat(lessonPage.copyPromptButtons()).hasCount(4);
+
+    lessonPage.navigateTo(11);
     lessonPage.solveQuiz();
   }
 }
