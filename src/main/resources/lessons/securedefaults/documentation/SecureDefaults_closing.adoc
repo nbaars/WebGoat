@@ -1,0 +1,23 @@
+== Same mistake, different library
+
+Three libraries, one pattern: the framework protected you on its default path, and a short,
+reasonable-looking piece of code left that path. A checklist for the next time you write a bean or
+call a constructor overload:
+
+* *Read what the default does before you replace it.* The protection is often in a few lines you
+  never see: an `if (xmlIn == null)`, a `@ConditionalOnMissingBean`, a `TagInspector`.
+* *Prefer customizers over replacement beans.* Change the one setting you need on the object the
+  framework builds, instead of building it yourself.
+* *Treat "make the error go away" as a security change.* `Global tag is not allowed` and
+  `Number of aliases ... exceeds the specified max` are the protection at work.
+* *Test the security property, not the configuration.* Send the XXE payload, upload the tagged
+  document, call the admin API without the role. These tests fail when someone opts out of a
+  default, whatever the code looks like.
+
+The same pattern appears in many more places: a custom `RestTemplate` without timeouts, your own
+`PasswordEncoder` bean, a `CorsConfigurationSource` that replaces a stricter one. Whenever you take
+over from the framework, you also take over its security.
+
+See also the link:start.mvc#lesson/SecurityMisconfiguration.lesson[Security Misconfiguration]
+lesson for configuration mistakes at deployment time, and the
+link:start.mvc#lesson/XXE.lesson[XXE lesson] for XXE in depth.

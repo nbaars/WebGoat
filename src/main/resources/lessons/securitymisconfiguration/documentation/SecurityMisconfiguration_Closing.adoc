@@ -17,3 +17,8 @@ Carry these checks into your delivery pipeline:
 
 When security misconfiguration sneaks in, attackers don’t have to break crypto or discover new exploits — they simply take what the platform already exposes.
 Stay disciplined about configuration hygiene, and you remove one of their easiest paths in.
+
+Configuration also lives in code. The
+link:start.mvc#lesson/SecureDefaults.lesson[Secure defaults you opt out of] lesson shows how a
+reasonable-looking bean can switch off XXE protection, safe YAML loading or Spring Boot's default
+security.

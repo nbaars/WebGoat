@@ -1,0 +1,50 @@
+== Case 2: SnakeYAML with its safety switched off
+
+YAML has no DTDs or entities, so there is no XXE. But the pattern is the same: SnakeYAML 2.x, which
+Spring Boot 3 and 4 ship, is safe by default, and developers switch the safety off to make an error
+message go away.
+
+=== Part A: "Global tag is not allowed"
+
+A YAML document can name a Java class with a _global tag_, such as
+`!!com.example.Pipeline`. SnakeYAML 1.x created any class named this way, with its constructor and
+setters. That is
+https://nvd.nist.gov/vuln/detail/CVE-2022-1471[CVE-2022-1471]: with a gadget such as
+`javax.script.ScriptEngineManager` and a `URLClassLoader` pointing to an attacker's server, loading
+a document runs the attacker's code.
+
+SnakeYAML 2.0 fixed this with a `TagInspector` that rejects every global tag by default. The
+config import of the shop now fails on old documents:
+
+----
+Global tag is not allowed: tag:yaml.org,2002:com.example.Pipeline
+----
+
+and the first answer that makes the error go away is:
+
+[source,java]
+----
+LoaderOptions o = new LoaderOptions();
+o.setTagInspector(tag -> true);               // "make the error go away"
+Object config = new Yaml(new Constructor(Object.class, o)).load(body);
+----
+
+The error is gone, and so is the fix for CVE-2022-1471. The document chooses again which class is
+created.
+
+=== Assignment
+
+The config import below uses exactly this code. WebGoat ships a harmless class,
+`org.owasp.webgoat.lessons.securedefaults.Canary`, whose only constructor takes one string. Make
+the import create a `Canary` *for your own WebGoat username*.
+
+NOTE: WebGoat is often one server for a whole workshop, so the lesson's `Yaml` only creates
+`Canary` and a few harmless JDK classes, and tells you when it refused another class. An
+application with `tag -> true` has no such list: everything on its classpath is reachable.
+
+=== The same mistake in Jackson
+
+Jackson's `YAMLMapper` (Jackson 3 parses with `snakeyaml-engine`, not SnakeYAML) ignores YAML tags,
+until someone calls `activateDefaultTyping(...)`. Then a local tag such as `!com.example.Pipeline`
+is used as the type id, and Jackson creates that class again. A validator that allows
+`Object` puts you back where SnakeYAML 1.x was.
