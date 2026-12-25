@@ -22,3 +22,25 @@
     right: 0.5rem;
     z-index: 1;
 }
+
+label.sd-choice {
+    display: block;
+    margin: 0.5rem 0;
+}
+
+label.sd-choice pre {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.sd-results code {
+    overflow-wrap: anywhere;
+}
+
+.sd-results tr.sd-wrong td {
+    background: rgba(220, 53, 69, 0.12);
+}
+
+.sd-results tr.sd-ok td {
+    background: rgba(25, 135, 84, 0.08);
+}

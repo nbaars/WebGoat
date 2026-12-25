@@ -13,11 +13,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import com.jayway.jsonpath.JsonPath;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.owasp.webgoat.container.plugins.LessonTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -62,6 +70,16 @@ class SecureDefaultsLessonTest extends LessonTest {
         post("/SecureDefaults/chains/order")
             .param("publicApiOrder", publicApi)
             .param("adminApiOrder", adminApi));
+  }
+
+  private ResultActions orderWithCatchAll(String publicApi, String adminApi, String last)
+      throws Exception {
+    return mockMvc.perform(
+        post("/SecureDefaults/chains/order")
+            .param("publicApiOrder", publicApi)
+            .param("adminApiOrder", adminApi)
+            .param("everythingElse", "true")
+            .param("everythingElseOrder", last));
   }
 
   /** {@code levels} lists of {@code width} elements, each element an alias of the level below. */
@@ -113,9 +131,84 @@ class SecureDefaultsLessonTest extends LessonTest {
     assertThat(tokens.fileFor("other")).isNotEqualTo(tokens.fileFor("test"));
   }
 
+  private static String withEntity(String uri) {
+    return POST.formatted("&token;")
+        .replace(
+            "<blogPost>", "<!DOCTYPE blogPost [<!ENTITY token SYSTEM \"" + uri + "\">]>\n<blogPost>");
+  }
+
+  @Test
+  void anEntityCannotReadFilesOutsideTheDirectoryOfTheLearner(@TempDir Path other)
+      throws Exception {
+    var file = Files.writeString(other.resolve("other.txt"), "somebody-elses-file");
+    var tokens = wac.getBean(DeployTokens.class);
+    var tokenOfBob = tokens.tokenFor("bob");
+    var directory = tokenUrl().replaceFirst("[^/]+$", "");
+
+    for (var uri :
+        List.of(
+            file.toUri().toString(),
+            tokens.fileFor("bob").toUri().toString(),
+            directory + "../bob/" + DeployTokens.FILE_NAME,
+            directory,
+            "jar:" + file.toUri() + "!/x",
+            "relative.txt")) {
+      importXml(withEntity(uri))
+          .andExpect(jsonPath("$.lessonCompleted", is(false)))
+          .andExpect(jsonPath("$.output", not(containsString("somebody-elses-file"))))
+          .andExpect(jsonPath("$.output", not(containsString(tokenOfBob))));
+    }
+  }
+
+  @Test
+  void theParserStillFetchesAnExternalDtd() throws Exception {
+    var requests = new CopyOnWriteArrayList<String>();
+    var server =
+        HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          requests.add(exchange.getRequestURI().toString());
+          exchange.sendResponseHeaders(200, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      var dtd = "http://127.0.0.1:" + server.getAddress().getPort() + "/probe.dtd";
+      importXml(
+          POST.formatted("x")
+              .replace("<blogPost>", "<!DOCTYPE blogPost SYSTEM \"" + dtd + "\"><blogPost>"));
+      assertThat(requests).contains("/probe.dtd");
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      value = {
+        "NO_ARGS,MAPPER_BUILDER,DEFENSIVE_FACTORY|true|Right",
+        "NO_ARGS,DEFENSIVE_FACTORY|false|missed at least one",
+        "NO_ARGS,OWN_FACTORY,MAPPER_BUILDER,DEFENSIVE_FACTORY|false|leaked the file",
+        "FACTORY_BUILDER|false|leaked the file",
+        "''|false|Select at least one",
+        "NOPE|false|Select at least one"
+      })
+  void onlyTheMappersWithAHardenedFactoryBlockTheAttack(
+      String mappers, boolean solved, String feedback) throws Exception {
+    mockMvc
+        .perform(post("/SecureDefaults/xml/mappers").param("mappers", mappers))
+        .andExpect(jsonPath("$.lessonCompleted", is(solved)))
+        .andExpect(jsonPath("$.feedback", containsString(feedback)));
+  }
+
   @Test
   void brokenXmlGivesTheParserError() throws Exception {
-    importXml("<blogPost><title>").andExpect(jsonPath("$.lessonCompleted", is(false)));
+    importXml("<blogPost><title>")
+        .andExpect(jsonPath("$.lessonCompleted", is(false)))
+        .andExpect(jsonPath("$.output", containsString("ParseError")))
+        .andExpect(jsonPath("$.output", not(containsString("\\n"))));
   }
 
   // --- Case 2A: global tags ---
@@ -229,7 +322,8 @@ class SecureDefaultsLessonTest extends LessonTest {
     shop("/api/products")
         .andExpect(jsonPath("$.lessonCompleted", is(false)))
         .andExpect(jsonPath("$.output", containsString("publicApi")))
-        .andExpect(jsonPath("$.output", containsString("Goat cheese")));
+        .andExpect(jsonPath("$.output", containsString("Goat cheese")))
+        .andExpect(jsonPath("$.output", not(containsString("\\n"))));
   }
 
   @Test
@@ -244,14 +338,42 @@ class SecureDefaultsLessonTest extends LessonTest {
   void unknownAndInvalidPaths() throws Exception {
     shop("/api/nothing").andExpect(jsonPath("$.output", containsString("HTTP 404")));
     shop("/other").andExpect(jsonPath("$.output", containsString("no chain matched")));
+    shop("/account/orders")
+        .andExpect(jsonPath("$.lessonCompleted", is(false)))
+        .andExpect(jsonPath("$.output", containsString("no chain matched")))
+        .andExpect(jsonPath("$.output", containsString("HTTP 200")));
     shop("../etc").andExpect(jsonPath("$.lessonCompleted", is(false)));
     shop("/api/<script>").andExpect(jsonPath("$.output").doesNotExist());
   }
 
   @Test
-  void theMostSpecificChainFirstFixesIt() throws Exception {
-    order("2", "1").andExpect(jsonPath("$.lessonCompleted", is(true)));
-    order("", "1").andExpect(jsonPath("$.lessonCompleted", is(true)));
+  void theMostSpecificChainFirstAndACatchAllFixIt() throws Exception {
+    orderWithCatchAll("2", "1", "3").andExpect(jsonPath("$.lessonCompleted", is(true)));
+    orderWithCatchAll("2", "1", "").andExpect(jsonPath("$.lessonCompleted", is(true)));
+    orderWithCatchAll("", "1", "").andExpect(jsonPath("$.lessonCompleted", is(true)));
+  }
+
+  @Test
+  void withoutACatchAllTheOtherPathsStayOpen() throws Exception {
+    order("2", "1")
+        .andExpect(jsonPath("$.lessonCompleted", is(false)))
+        .andExpect(jsonPath("$.feedback", containsString("No chain matches that path")));
+  }
+
+  @Test
+  void aCatchAllThatIsNotLastDoesNotStart() throws Exception {
+    for (var last : List.of("0", "1")) {
+      orderWithCatchAll("3", "2", last)
+          .andExpect(jsonPath("$.lessonCompleted", is(false)))
+          .andExpect(jsonPath("$.feedback", containsString("does not start")));
+    }
+  }
+
+  @Test
+  void aCatchAllDoesNotFixTheOrder() throws Exception {
+    orderWithCatchAll("1", "2", "3")
+        .andExpect(jsonPath("$.lessonCompleted", is(false)))
+        .andExpect(jsonPath("$.feedback", containsString("still public")));
   }
 
   @Test

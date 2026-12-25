@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 final class ShopApi {
 
   static final String ADMIN_USERS = "/api/admin/users";
+  static final String ACCOUNT_ORDERS = "/account/orders";
   static final int MAX_PATH_LENGTH = 100;
   private static final Pattern PATH = Pattern.compile("/[A-Za-z0-9/_.\\-]*");
 
@@ -23,6 +24,9 @@ final class ShopApi {
           "/api/orders",
           """
           [{"id":"o-1041","items":2,"status":"SHIPPED"}]""",
+          ACCOUNT_ORDERS,
+          """
+          [{"id":"o-1041","customer":"linus","address":"1 Goat Lane"}]""",
           ADMIN_USERS,
           """
           [{"username":"ada","role":"ADMIN","email":"ada@shop.example.invalid"},\

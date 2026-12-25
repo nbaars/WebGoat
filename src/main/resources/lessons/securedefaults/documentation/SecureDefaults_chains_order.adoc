@@ -30,9 +30,9 @@ and refuses to start in two cases:
 * a chain that matches any request is not the last one: "_... has already been configured, which
   means that this filter chain ... will never get invoked_";
 * two chains have the *same* matcher: "_The FilterChainProxy contains two filter chains using the
-  matcher Or [PathPattern [/api/**]]_".
+  matcher Or [PathPattern [+/api/**+]]_".
 
-It does not catch matchers that are *different but overlap*, like `/api/**` and `/api/admin/**`.
+It does not catch matchers that are *different but overlap*, like `+/api/**+` and `+/api/admin/**+`.
 The application above starts without a warning.
 
 === Assignment
@@ -41,3 +41,5 @@ You are a customer of the shop, without the `ADMIN` role. The API console below 
 through the team's two chains, the way `FilterChainProxy` does, with Spring Security's own
 `PathPatternRequestMatcher`. The API has `/api/products`, `/api/orders` and, for admins,
 `/api/admin/users`. Get the admin user list.
+
+Also try `/account/orders`. Which chain looks at that request?

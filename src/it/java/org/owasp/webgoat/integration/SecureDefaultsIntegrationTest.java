@@ -43,6 +43,13 @@ class SecureDefaultsIntegrationTest extends IntegrationTest {
         .body("lessonCompleted", is(true))
         .body("output", containsString("wg-deploy-"));
 
+    session()
+        .formParam("mappers", "NO_ARGS", "MAPPER_BUILDER", "DEFENSIVE_FACTORY")
+        .post(webGoatUrlConfig.url("SecureDefaults/xml/mappers"))
+        .then()
+        .statusCode(200)
+        .body("lessonCompleted", is(true));
+
     // Case 2A: a global tag creates a Canary for this user.
     checkAssignment(
         webGoatUrlConfig.url("SecureDefaults/yaml/import"),
@@ -71,7 +78,7 @@ class SecureDefaultsIntegrationTest extends IntegrationTest {
         true);
     checkAssignment(
         webGoatUrlConfig.url("SecureDefaults/chains/order"),
-        Map.of("publicApiOrder", "2", "adminApiOrder", "1"),
+        Map.of("publicApiOrder", "2", "adminApiOrder", "1", "everythingElse", "true"),
         true);
 
     checkAssignment(

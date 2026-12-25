@@ -61,8 +61,16 @@ public class SecureDefaultsLessonUITest extends PlaywrightTest {
     assertThat(lessonPage.xmlFeedback()).containsText("deploy token is in your blog post");
     assertThat(lessonPage.xmlOutput()).containsText("wg-deploy-");
 
-    // Case 2A: a global tag creates a Canary.
+    // Case 1, the choice: WebGoat attacks the mappers you pick.
     lessonPage.navigateTo(4);
+    lessonPage.chooseMappers("NO_ARGS", "FACTORY_BUILDER");
+    assertThat(lessonPage.mappersFeedback()).containsText("leaked the file");
+    assertThat(lessonPage.mappersOutput()).containsText("file leaked");
+    lessonPage.chooseMappers("NO_ARGS", "MAPPER_BUILDER", "DEFENSIVE_FACTORY");
+    assertThat(lessonPage.mappersFeedback()).containsText("let Jackson create the factory");
+
+    // Case 2A: a global tag creates a Canary.
+    lessonPage.navigateTo(5);
     lessonPage.importYaml(
         "owner: !!org.owasp.webgoat.lessons.securedefaults.Canary [\"someone-else\"]");
     assertThat(lessonPage.yamlImportFeedback()).containsText("for someone-else");
@@ -72,7 +80,7 @@ public class SecureDefaultsLessonUITest extends PlaywrightTest {
     assertThat(lessonPage.yamlImportFeedback()).containsText("created a Canary for you");
 
     // Case 2B: the preview gives up on an alias bomb.
-    lessonPage.navigateTo(5);
+    lessonPage.navigateTo(6);
     lessonPage.previewYaml("defaults: &d {retries: 3}\nstaging: {settings: *d}\n");
     assertThat(lessonPage.previewOutput()).containsText("retries");
     lessonPage.previewYaml(ALIAS_BOMB);
@@ -80,23 +88,26 @@ public class SecureDefaultsLessonUITest extends PlaywrightTest {
     assertThat(lessonPage.previewOutput()).containsText("exceeds the specified max=50");
 
     // Case 3: the public chain matches the admin API first.
-    lessonPage.navigateTo(7);
+    lessonPage.navigateTo(8);
     lessonPage.sendApiRequest("/api/products");
     assertThat(lessonPage.apiOutput()).containsText("HTTP 200");
     lessonPage.sendApiRequest("/api/admin/users");
     assertThat(lessonPage.apiFeedback()).containsText("without the ADMIN role");
     assertThat(lessonPage.apiOutput()).containsText("matched chain 'publicApi'");
 
-    lessonPage.navigateTo(8);
+    lessonPage.navigateTo(9);
     lessonPage.applyOrder("1", "1");
     assertThat(lessonPage.orderFeedback()).containsText("declared");
     lessonPage.applyOrder("2", "1");
-    assertThat(lessonPage.orderFeedback()).containsText("only admins get the user list");
-
-    lessonPage.navigateTo(10);
-    assertThat(lessonPage.copyPromptButtons()).hasCount(4);
+    assertThat(lessonPage.orderFeedback()).containsText("can still read /account/orders");
+    lessonPage.addChainForEverythingElse();
+    lessonPage.applyOrder("2", "1");
+    assertThat(lessonPage.orderFeedback()).containsText("everythingElse protects every path");
 
     lessonPage.navigateTo(11);
+    assertThat(lessonPage.copyPromptButtons()).hasCount(4);
+
+    lessonPage.navigateTo(12);
     lessonPage.solveQuiz();
   }
 }

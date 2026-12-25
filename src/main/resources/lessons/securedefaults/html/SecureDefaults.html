@@ -38,7 +38,32 @@
     </div>
 </div>
 
-<!-- 4. Case 2 part A -->
+<!-- 4. Case 1: pick the safe mappers -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_xml_mappers.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="sd-mappers-form" method="POST" th:action="@{/SecureDefaults/xml/mappers}">
+            <label class="form-check sd-choice"><input class="form-check-input" type="checkbox" name="mappers" value="NO_ARGS"/>
+                <pre>A. new XmlMapper()</pre></label>
+            <label class="form-check sd-choice"><input class="form-check-input" type="checkbox" name="mappers" value="OWN_FACTORY"/>
+                <pre>B. new XmlMapper(new XmlFactory(XMLInputFactory.newInstance()))</pre></label>
+            <label class="form-check sd-choice"><input class="form-check-input" type="checkbox" name="mappers" value="MAPPER_BUILDER"/>
+                <pre>C. XmlMapper.builder().defaultUseWrapper(false).build()</pre></label>
+            <label class="form-check sd-choice"><input class="form-check-input" type="checkbox" name="mappers" value="FACTORY_BUILDER"/>
+                <pre>D. new XmlMapper(XmlFactory.builder().xmlInputFactory(XMLInputFactory.newInstance()).build())</pre></label>
+            <label class="form-check sd-choice"><input class="form-check-input" type="checkbox" name="mappers" value="DEFENSIVE_FACTORY"/>
+                <pre>E. new XmlMapper(new XmlFactory(StaxUtils.createDefensiveInputFactory()))</pre></label>
+            <div class="sd-actions">
+                <button type="submit" class="btn btn-primary">Attack the selected definitions</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. Case 2 part A -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_yaml_tags.adoc}"></div>
     <div class="attack-container">
@@ -59,7 +84,7 @@
     </div>
 </div>
 
-<!-- 5. Case 2 part B -->
+<!-- 6. Case 2 part B -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_yaml_aliases.adoc}"></div>
     <div class="attack-container">
@@ -85,12 +110,12 @@ production:
     </div>
 </div>
 
-<!-- 6. Case 3: your chain replaces the default -->
+<!-- 7. Case 3: your chain replaces the default -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_chains_default.adoc}"></div>
 </div>
 
-<!-- 7. Case 3: the shadowed admin chain -->
+<!-- 8. Case 3: the shadowed admin chain -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_chains_order.adoc}"></div>
     <div class="attack-container">
@@ -108,7 +133,7 @@ production:
     </div>
 </div>
 
-<!-- 8. Case 3: fix the order -->
+<!-- 9. Case 3: fix the order -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_chains_fix.adoc}"></div>
     <div class="attack-container">
@@ -124,6 +149,15 @@ production:
                 <div class="col-2"><input id="sd-admin-order" name="adminApiOrder" class="form-control" value="2" aria-label="Order of adminApi"/></div>
                 <div class="col-auto"><code>) SecurityFilterChain adminApi</code> <small class="text-body-secondary">/api/admin/** hasRole("ADMIN")</small></div>
             </div>
+            <div class="form-check sd-order">
+                <input class="form-check-input" type="checkbox" id="sd-everything-else" name="everythingElse" value="true"/>
+                <label class="form-check-label" for="sd-everything-else">Add a chain for all other requests:</label>
+            </div>
+            <div class="row g-2 align-items-center sd-order">
+                <div class="col-auto"><code>@Order(</code></div>
+                <div class="col-2"><input id="sd-last-order" name="everythingElseOrder" class="form-control" value="" aria-label="Order of everythingElse"/></div>
+                <div class="col-auto"><code>) SecurityFilterChain everythingElse</code> <small class="text-body-secondary">no securityMatcher, authenticated()</small></div>
+            </div>
             <p class="small text-body-secondary">Leave a field empty for a bean without <code>@Order</code>.</p>
             <div class="sd-actions">
                 <button type="submit" class="btn btn-primary">Apply and run the requests</button>
@@ -134,17 +168,17 @@ production:
     </div>
 </div>
 
-<!-- 9. Mitigations -->
+<!-- 10. Mitigations -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_mitigations.adoc}"></div>
 </div>
 
-<!-- 10. Try it with your own AI assistant -->
+<!-- 11. Try it with your own AI assistant -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_own_assistant.adoc}"></div>
 </div>
 
-<!-- 11. Quiz -->
+<!-- 12. Quiz -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_quiz.adoc}"></div>
     <div class="attack-container">
@@ -160,7 +194,7 @@ production:
     </div>
 </div>
 
-<!-- 12. Closing -->
+<!-- 13. Closing -->
 <div class="lesson-page-wrapper">
     <div class="adoc-content" th:replace="~{doc:lessons/securedefaults/documentation/SecureDefaults_closing.adoc}"></div>
 </div>

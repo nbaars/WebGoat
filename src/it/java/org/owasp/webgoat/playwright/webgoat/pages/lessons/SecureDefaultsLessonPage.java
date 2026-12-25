@@ -6,6 +6,7 @@ package org.owasp.webgoat.playwright.webgoat.pages.lessons;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
+import java.util.List;
 
 public class SecureDefaultsLessonPage extends LessonPage {
 
@@ -33,6 +34,22 @@ public class SecureDefaultsLessonPage extends LessonPage {
 
   public Locator xmlOutput() {
     return getPage().locator("#sd-xml-form ~ .attack-output");
+  }
+
+  public void chooseMappers(String... mappers) {
+    var choices = getPage().locator("#sd-mappers-form input[name='mappers']");
+    for (var choice : choices.all()) {
+      choice.setChecked(List.of(mappers).contains(choice.getAttribute("value")));
+    }
+    getPage().locator("#sd-mappers-form button[type='submit']").click();
+  }
+
+  public Locator mappersFeedback() {
+    return getPage().locator("#sd-mappers-form ~ .attack-feedback");
+  }
+
+  public Locator mappersOutput() {
+    return getPage().locator("#sd-mappers-form ~ .attack-output");
   }
 
   public void importYaml(String yaml) {
@@ -74,6 +91,10 @@ public class SecureDefaultsLessonPage extends LessonPage {
     getPage().locator("#sd-public-order").fill(publicApi);
     getPage().locator("#sd-admin-order").fill(adminApi);
     getPage().locator("#sd-order-form button[type='submit']").click();
+  }
+
+  public void addChainForEverythingElse() {
+    getPage().locator("#sd-everything-else").check();
   }
 
   public Locator orderFeedback() {

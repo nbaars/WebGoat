@@ -10,25 +10,31 @@ import static org.springframework.web.util.HtmlUtils.htmlEscape;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import org.owasp.webgoat.container.assignments.AssignmentEndpoint;
 import org.owasp.webgoat.container.assignments.AssignmentHints;
 import org.owasp.webgoat.container.assignments.AttackResult;
+import org.owasp.webgoat.lessons.securedefaults.ShopChains.Caller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Case 3, the fix: the learner chooses the {@code @Order} of both chains, and three requests run
- * through them.
+ * Case 3, the fix: the learner chooses the {@code @Order} of the chains and whether there is a
+ * chain for all other requests; five requests then run through the result.
  */
 @RestController
-@AssignmentHints({"securedefaults.order.hint1", "securedefaults.order.hint2"})
+@AssignmentHints({
+  "securedefaults.order.hint1",
+  "securedefaults.order.hint2",
+  "securedefaults.order.hint3"
+})
 public class ChainOrderAssignment implements AssignmentEndpoint {
 
   static final int MAX_ORDER = 1000;
 
-  record Check(String who, String path, boolean admin, int expected, ShopChains.Decision decision) {
+  record Check(Caller caller, String path, int expected, ShopChains.Decision decision) {
     boolean asExpected() {
       return decision.status() == expected;
     }
@@ -38,30 +44,53 @@ public class ChainOrderAssignment implements AssignmentEndpoint {
   public AttackResult order(
       HttpServletRequest servletRequest,
       @RequestParam(value = "publicApiOrder", defaultValue = "") String publicApiOrder,
-      @RequestParam(value = "adminApiOrder", defaultValue = "") String adminApiOrder) {
+      @RequestParam(value = "adminApiOrder", defaultValue = "") String adminApiOrder,
+      @RequestParam(value = "everythingElse", defaultValue = "false") boolean everythingElse,
+      @RequestParam(value = "everythingElseOrder", defaultValue = "")
+          String everythingElseOrder) {
     Integer publicOrder;
     Integer adminOrder;
+    Integer lastOrder;
     try {
       publicOrder = parse(publicApiOrder);
       adminOrder = parse(adminApiOrder);
+      lastOrder = parse(everythingElseOrder);
     } catch (IllegalArgumentException e) {
       return failed(this).feedback("securedefaults.order.invalid").feedbackArgs(MAX_ORDER).build();
     }
-    var chains = ShopChains.withOrders(publicOrder, adminOrder);
+    var chains =
+        everythingElse
+            ? ShopChains.withCatchAll(publicOrder, adminOrder, lastOrder)
+            : ShopChains.withOrders(publicOrder, adminOrder);
+    if (!chains.startsUp()) {
+      return failed(this).feedback("securedefaults.order.startup").build();
+    }
     var checks =
         List.of(
-            check(chains, servletRequest, "customer", "/api/products", false, 200),
-            check(chains, servletRequest, "customer", ShopApi.ADMIN_USERS, false, 403),
-            check(chains, servletRequest, "admin", ShopApi.ADMIN_USERS, true, 200));
+            check(chains, servletRequest, Caller.VISITOR, "/api/products", 200),
+            check(chains, servletRequest, Caller.CUSTOMER, ShopApi.ADMIN_USERS, 403),
+            check(chains, servletRequest, Caller.ADMIN, ShopApi.ADMIN_USERS, 200),
+            check(chains, servletRequest, Caller.VISITOR, ShopApi.ACCOUNT_ORDERS, 401),
+            check(chains, servletRequest, Caller.CUSTOMER, ShopApi.ACCOUNT_ORDERS, 200));
     var output = table(chains, checks);
     if (checks.stream().allMatch(Check::asExpected)) {
       return success(this).feedback("securedefaults.order.success").output(output).build();
     }
-    var feedback =
-        Objects.equals(publicOrder, adminOrder)
-            ? "securedefaults.order.tie"
-            : "securedefaults.order.still-open";
-    return failed(this).feedback(feedback).output(output).build();
+    return failed(this)
+        .feedback(problem(checks, Objects.equals(publicOrder, adminOrder)))
+        .output(output)
+        .build();
+  }
+
+  private static String problem(List<Check> checks, boolean sameOrder) {
+    boolean adminListIsRight =
+        checks.stream()
+            .filter(check -> check.path().equals(ShopApi.ADMIN_USERS))
+            .allMatch(Check::asExpected);
+    if (adminListIsRight) {
+      return "securedefaults.order.unmatched";
+    }
+    return sameOrder ? "securedefaults.order.tie" : "securedefaults.order.still-open";
   }
 
   static Integer parse(String value) {
@@ -78,11 +107,10 @@ public class ChainOrderAssignment implements AssignmentEndpoint {
   private static Check check(
       ShopChains chains,
       HttpServletRequest base,
-      String who,
+      Caller caller,
       String path,
-      boolean admin,
       int expected) {
-    return new Check(who, path, admin, expected, chains.handle(base, path, admin));
+    return new Check(caller, path, expected, chains.handle(base, path, caller));
   }
 
   private static String table(ShopChains chains, List<Check> checks) {
@@ -93,7 +121,7 @@ public class ChainOrderAssignment implements AssignmentEndpoint {
     html.append("<th>Chain</th><th>Expected</th><th>Got</th><th></th></tr></thead><tbody>");
     for (var check : checks) {
       html.append("<tr><td>")
-          .append(check.who())
+          .append(check.caller().name().toLowerCase(Locale.ROOT))
           .append("</td><td><code>GET ")
           .append(check.path())
           .append("</code></td><td>")

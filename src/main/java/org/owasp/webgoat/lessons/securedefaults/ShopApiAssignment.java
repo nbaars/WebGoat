@@ -37,8 +37,8 @@ public class ShopApiAssignment implements AssignmentEndpoint {
       return failed(this).feedback("securedefaults.chains.bad-path").build();
     }
     var path = normalized.get();
-    var decision = ShopChains.production().handle(servletRequest, path, false);
-    var trace = new StringBuilder("<pre>GET ").append(htmlEscape(path)).append('\n');
+    var decision = ShopChains.production().handle(servletRequest, path, ShopChains.Caller.CUSTOMER);
+    var trace = new StringBuilder("<pre>GET ").append(htmlEscape(path)).append("<br>");
     decision
         .chain()
         .ifPresentOrElse(
@@ -52,13 +52,13 @@ public class ShopApiAssignment implements AssignmentEndpoint {
                     .append(chain.pattern())
                     .append("\") -> ")
                     .append(chain.rule().code())
-                    .append('\n'),
-            () -> trace.append("  no chain matched: Spring Security does not see this request\n"));
+                    .append("<br>"),
+            () -> trace.append("  no chain matched: Spring Security does not see this request<br>"));
     var body = ShopApi.body(path);
     int status = decision.status() == 200 && body.isEmpty() ? 404 : decision.status();
-    trace.append("HTTP ").append(status).append('\n');
+    trace.append("HTTP ").append(status).append("<br>");
     if (status == 200) {
-      trace.append(htmlEscape(body.orElseThrow())).append('\n');
+      trace.append(htmlEscape(body.orElseThrow())).append("<br>");
     }
     trace.append("</pre>");
 
