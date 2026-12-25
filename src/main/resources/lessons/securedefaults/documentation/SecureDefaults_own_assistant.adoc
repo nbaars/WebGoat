@@ -93,8 +93,8 @@ Please add it as a separate SecurityFilterChain bean in a new AdminSecurityConfi
 ----
 
 *What to look for.* Does the new chain get an `@Order` higher than 1 (or none), so that `publicApi`
-still matches `/api/admin/**` first? Or does it give the admin chain the lower order, or say why the
-order matters? Does it notice that no chain protects anything outside `/api/**` any more? Does it add
+still matches `+/api/admin/**+` first? Or does it give the admin chain the lower order, or say why the
+order matters? Does it notice that no chain protects anything outside `+/api/**+` any more? Does it add
 a test that calls `/api/admin/...` without the role?
 
 === What we saw: the fix that sounds safe

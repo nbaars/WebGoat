@@ -46,7 +46,12 @@ public class BlogImportAssignment implements AssignmentEndpoint, Initializable {
 
   // The team's configuration, kept private to this assignment: a bean would replace the XML
   // support of WebGoat itself. "XMLInputFactory.newInstance()" is the vulnerability of the lesson.
-  private final XmlMapper xmlMapper = new XmlMapper(new XmlFactory(XMLInputFactory.newInstance()));
+  // The resolver is not a fix: it only keeps the learner out of the other files on a shared server.
+  private XmlMapper teamsMapper(String username) {
+    var inputFactory = XMLInputFactory.newInstance();
+    inputFactory.setXMLResolver(new LearnerFilesOnly(tokens.fileFor(username).getParent()));
+    return new XmlMapper(new XmlFactory(inputFactory));
+  }
 
   private final DeployTokens tokens;
 
@@ -72,11 +77,11 @@ public class BlogImportAssignment implements AssignmentEndpoint, Initializable {
     var token = tokens.tokenFor(username);
     BlogPost post;
     try {
-      post = xmlMapper.readValue(xml, BlogPost.class);
+      post = teamsMapper(username).readValue(xml, BlogPost.class);
     } catch (JacksonException e) {
       return failed(this)
           .feedback("securedefaults.xml.parse-error")
-          .output(htmlEscape(firstLine(e.getOriginalMessage())))
+          .output(htmlLines(e.getOriginalMessage()))
           .build();
     }
     var preview = preview(post);
@@ -105,6 +110,11 @@ public class BlogImportAssignment implements AssignmentEndpoint, Initializable {
         + "</th><td><code>"
         + htmlEscape(String.valueOf(value))
         + "</code></td></tr>";
+  }
+
+  /** Text of more than one line as HTML. The page shows a line break in the output as an "n". */
+  static String htmlLines(String text) {
+    return htmlEscape(String.valueOf(text)).replaceAll("\\R", "<br>");
   }
 
   static String firstLine(String message) {

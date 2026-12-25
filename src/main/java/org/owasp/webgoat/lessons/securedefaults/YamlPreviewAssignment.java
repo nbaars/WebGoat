@@ -53,7 +53,7 @@ public class YamlPreviewAssignment implements AssignmentEndpoint {
     } catch (YAMLException e) {
       return failed(this)
           .feedback("securedefaults.yaml.parse-error")
-          .output("<pre>" + htmlEscape(String.valueOf(e.getMessage())) + "</pre>")
+          .output("<pre>" + BlogImportAssignment.htmlLines(e.getMessage()) + "</pre>")
           .build();
     }
     var expansion = Expansion.count(document, NODE_CAP);

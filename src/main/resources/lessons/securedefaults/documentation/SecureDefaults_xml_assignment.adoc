@@ -21,3 +21,5 @@ you the post it read.
 NOTE: In a real attack you would not know the path. A first request with an external DTD on
 WebWolf, like in the link:start.mvc#lesson/XXE.lesson[XXE lesson], tells you that the server parses
 DTDs at all. Here the lesson is about the mapper, not about finding files.
+WebGoat is often a shared server, so an entity can only read files in your own lesson directory. The
+real bean has no such limit: it reads every file the application can read.

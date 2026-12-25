@@ -21,7 +21,7 @@ SecurityFilterChain api(HttpSecurity http) throws Exception {
 
 Measured on Spring Boot 4.2: without this bean, `GET /other` answers `401`. With it, `/api/x` still
 answers `401`, but `GET /other` answers *`200`*. No chain matches `/other`, so Spring Security does
-not look at that request at all. Your bean did not add security to `/api/**`; it removed it from
+not look at that request at all. Your bean did not add security to `+/api/**+`; it removed it from
 everything else.
 
 TIP: A chain without `securityMatcher` matches every request. If you need chains for parts of the
