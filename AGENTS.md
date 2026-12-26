@@ -69,7 +69,8 @@
 - Add one `.lesson-page-wrapper` per navigable lesson page.
 - Return `AttackResult` from the tracked assignment mapping.
 - Keep support endpoints outside `AssignmentEndpoint` implementations when practical.
-- Put feedback and hints in the lesson `WebGoatLabels.properties` file.
+- Put feedback and hints in the lesson `WebGoatLabels.properties` file, with a description of one or
+  two sentences for the lesson overview: `lesson.description.<LessonClass>`.
 - Scope lesson state per user or HTTP session when state can change.
 - Bound deliberate cracking, timing, polling, and resource-exhaustion exercises.
 - Add unit or component coverage and an integration or Playwright test.
