@@ -1,0 +1,45 @@
+== Mitigations
+
+=== Tie the flow to the session that started it
+
+Store a random, one-time `state` in the user's session and compare it in the callback.
+https://www.rfc-editor.org/rfc/rfc9700[RFC 9700], the security guide for OAuth 2.0, requires
+protection against this attack. PKCE and the OpenID Connect `nonce` also work, as long as the
+verifier or nonce comes from the user's own session. Spring Security's OAuth client keeps the
+authorization request, including `state`, in the HTTP session by default.
+
+=== Show which account you are about to link
+
+`state` does not help on a shared laptop, because one browser starts and finishes the flow. After
+the callback, ask the authorization server who the token belongs to and show it: "Link the Tracker
+account of Jerry (jerry@goatdesk.example)?" Show the linked account in the settings too, with a way
+to unlink it, and send the user a message when a new account is linked.
+
+A confirmation does not replace `state`. People click through it.
+
+=== Recognise accounts by a stable id
+
+Store the issuer and the account id (`iss` and `sub` in OpenID Connect) with the link. Do not use an
+email address. People have several, addresses are reused, and not every service verifies them.
+
+=== Do not add up the rights of different users
+
+When a request has two credentials, compare the users before you combine anything. Spring Security
+had this bug (https://spring.io/security/cve-2026-59458[CVE-2026-59458]). Its filter for bearer
+tokens added the authorities of an existing session to those of the token, whoever the session
+belonged to. Versions 7.0.10, 7.1.4 and 7.2.1 only do so when both have the same name.
+
+[source,java]
+----
+if (current != null && current.isAuthenticated()
+    && current.getName().equals(authenticationResult.getName())) {
+  // same user: the authorities may be combined
+}
+----
+
+The fixed filter does not refuse a request with two users. It continues with the rights of the
+token alone. If you write a regression test, use an endpoint that needs a right the token does not
+have, and expect a `403`.
+
+The simplest protection is to avoid the situation: give an API that takes tokens its own stateless
+filter chain, so it never looks at a session.

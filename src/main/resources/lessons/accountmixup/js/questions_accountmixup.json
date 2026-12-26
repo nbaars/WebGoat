@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "text": "GoatDesk sent a random state and checked that it had issued the value. Why could you still link your Tracker account to Tom?",
+      "solutions": [
+        "The state value was too short and could be guessed",
+        "GoatDesk did not check that the state belonged to the session that opened the callback",
+        "Tracker signed the state with the wrong key",
+        "The state had expired"
+      ]
+    },
+    {
+      "text": "Suppose GoatDesk ties state to the session. Does that prevent the link to Jerry's account on the shared laptop?",
+      "solutions": [
+        "Yes, because the state would not match Jerry's session",
+        "Yes, because Tracker would refuse to issue a code",
+        "No, because state only works together with PKCE",
+        "No, because the same browser started and finished the flow. GoatDesk has to show which account it is about to link"
+      ]
+    },
+    {
+      "text": "GoatDesk adds a 'Sign in with Tracker' button. Your Tracker account is still linked to Tom. What can you do now?",
+      "solutions": [
+        "Log in to GoatDesk as Tom with your own Tracker account",
+        "Log in to Tracker as Tom",
+        "Nothing, because you do not know Tom's password",
+        "Read Tom's Tracker issues"
+      ]
+    },
+    {
+      "text": "A request carries a session of one user and a bearer token of another. What should the server do with the rights?",
+      "solutions": [
+        "Add them up, because both credentials are valid",
+        "Use whichever credential has the most rights",
+        "Never combine rights of different users",
+        "Use the rights of the user who logged in last"
+      ]
+    },
+    {
+      "text": "Why should GoatDesk not link accounts by comparing email addresses?",
+      "solutions": [
+        "Email addresses are secret",
+        "It locks out people with different addresses, and it trusts the other service to have verified the address",
+        "Email addresses are case-sensitive",
+        "OAuth does not allow a client to read an email address"
+      ]
+    }
+  ]
+}

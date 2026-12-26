@@ -1,0 +1,23 @@
+== One person, several accounts
+
+You probably have more than one account at the same service: one for work, one for a client, one
+from years ago. Your browser is signed in to one of them, and it is not always the one you expect.
+
+That matters as soon as two applications work together. Logging in proves who you are *at one
+service*. It says nothing about who you are at another. Somebody has to check that both identities
+belong to the same person, and that check is easy to forget because everything else looks fine: the
+login is real, the code is real, and the token is real.
+
+image::images/account-mixup.svg[Three routes to the same bug: two identities that nobody compares,align=center]
+
+=== The lab
+
+* *GoatDesk* is a helpdesk. Its *Connect Tracker* button copies your tickets to your issue tracker.
+* *Tracker* is an issue tracker with its own accounts, comparable to Jira.
+* You, Tom and Jerry each have an account in both.
+
+GoatDesk and Tracker use OAuth. You click *Connect*, Tracker asks for permission, and your browser
+returns to GoatDesk with a one-time code. GoatDesk exchanges that code for an access token and
+stores it with your account.
+
+You will not forge or change a token in this lesson.

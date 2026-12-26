@@ -1,0 +1,10 @@
+== Bind the identities
+
+GoatDesk and Tracker each have settings that decide which identities they compare. The settings
+below are the ones you just exploited.
+
+Choose a value for each setting. WebGoat then runs five cases against the same code you attacked. Two
+of the cases are ordinary use that must keep working, so refusing everything is not a solution.
+
+NOTE: Your choice only applies to these five cases. The applications in the earlier assignments
+stay vulnerable.
