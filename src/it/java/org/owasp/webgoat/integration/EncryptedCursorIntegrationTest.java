@@ -5,8 +5,16 @@
 package org.owasp.webgoat.integration;
 
 import static io.restassured.RestAssured.given;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import io.restassured.path.json.JsonPath;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
@@ -23,19 +31,32 @@ class EncryptedCursorIntegrationTest extends IntegrationTest {
   private static final int MAX_ROUNDS = 100;
   private static final int CURSORS_PER_ROUND = 200;
 
+  /**
+   * The attacks need thousands of requests. REST Assured opens a connection for each of them, and
+   * then Windows runs out of ports for the tests that follow. This client reuses its connections.
+   */
+  private final HttpClient client =
+      HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
+
   private String next(String version, String text, int size) {
-    return JsonPath.from(
-            given()
-                .relaxedHTTPSValidation()
-                .cookie("JSESSIONID", getWebGoatCookie())
-                .queryParam("q", text)
-                .queryParam("size", size)
-                .get(webGoatUrlConfig.url("EncryptedCursor/" + version + "/tickets/search"))
-                .then()
-                .statusCode(200)
-                .extract()
-                .asString())
-        .getString("next");
+    var url =
+        webGoatUrlConfig.url(
+            "EncryptedCursor/%s/tickets/search?q=%s&size=%d"
+                .formatted(version, URLEncoder.encode(text, StandardCharsets.UTF_8), size));
+    var request =
+        HttpRequest.newBuilder(URI.create(url))
+            .header("Cookie", "JSESSIONID=" + getWebGoatCookie())
+            .build();
+    try {
+      var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+      assertThat(response.statusCode()).isEqualTo(200);
+      return JsonPath.from(response.body()).getString("next");
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException(e);
+    }
   }
 
   private static byte[] decode(String cursor) {
