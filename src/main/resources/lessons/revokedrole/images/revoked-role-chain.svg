@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" role="img" aria-label="Sam logs in and the token has the role refund-approver. The admin revokes the role. When each refresh copies the old token, the role stays in every new token. When each refresh reads the directory, the role is gone from the next token." font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
+  </defs>
+  <rect width="780" height="330" fill="#ffffff"/>
+
+  <text x="24" y="62" font-size="14" font-weight="600" fill="#b3261e">Refresh copies the old token</text>
+  <g text-anchor="middle" fill="#1f1f1f">
+    <rect x="24" y="78" width="150" height="56" rx="8" fill="#fde7e9" stroke="#b3261e"/>
+    <text x="99" y="101" font-weight="600">Login 09:00</text><text x="99" y="121">refund-approver</text>
+    <rect x="260" y="78" width="150" height="56" rx="8" fill="#fde7e9" stroke="#b3261e"/>
+    <text x="335" y="101" font-weight="600">Refresh 09:05</text><text x="335" y="121">refund-approver</text>
+    <rect x="434" y="78" width="150" height="56" rx="8" fill="#fde7e9" stroke="#b3261e"/>
+    <text x="509" y="101" font-weight="600">Refresh 09:10</text><text x="509" y="121">refund-approver</text>
+    <rect x="608" y="78" width="150" height="56" rx="8" fill="#fde7e9" stroke="#b3261e"/>
+    <text x="683" y="101" font-weight="600">Next week</text><text x="683" y="121">refund-approver</text>
+  </g>
+
+  <text x="24" y="222" font-size="14" font-weight="600" fill="#0b6a0b">Refresh reads the directory</text>
+  <g text-anchor="middle" fill="#1f1f1f">
+    <rect x="24" y="238" width="150" height="56" rx="8" fill="#fde7e9" stroke="#b3261e"/>
+    <text x="99" y="261" font-weight="600">Login 09:00</text><text x="99" y="281">refund-approver</text>
+    <rect x="260" y="238" width="150" height="56" rx="8" fill="#e9f5e9" stroke="#0b6a0b"/>
+    <text x="335" y="261" font-weight="600">Refresh 09:05</text><text x="335" y="281">clerk</text>
+    <rect x="434" y="238" width="150" height="56" rx="8" fill="#e9f5e9" stroke="#0b6a0b"/>
+    <text x="509" y="261" font-weight="600">Refresh 09:10</text><text x="509" y="281">clerk</text>
+    <rect x="608" y="238" width="150" height="56" rx="8" fill="#e9f5e9" stroke="#0b6a0b"/>
+    <text x="683" y="261" font-weight="600">Next week</text><text x="683" y="281">clerk</text>
+  </g>
+
+  <g stroke="#555" stroke-width="2" fill="none">
+    <path d="M174 106H258" marker-end="url(#a)"/><path d="M410 106H432" marker-end="url(#a)"/><path d="M584 106H606" marker-end="url(#a)"/>
+    <path d="M174 266H258" marker-end="url(#a)"/><path d="M410 266H432" marker-end="url(#a)"/><path d="M584 266H606" marker-end="url(#a)"/>
+  </g>
+
+  <path d="M238 34V312" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="238" y="24" text-anchor="middle" font-weight="600" fill="#b3261e">09:02 admin revokes refund-approver</text>
+</svg>

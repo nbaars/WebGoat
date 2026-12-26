@@ -1,0 +1,29 @@
+== The role that wouldn't leave
+
+An admin removes a role from a user. The user directory shows that the role is gone. The next day,
+that user still approves refunds.
+
+No signature was forged and nothing was stolen. The token service copied old rights into new tokens.
+
+=== PetBuddy's back office
+
+PetBuddy has a token service. After a login it gives you two tokens:
+
+* An *access token*, a JWT that contains your roles. It is valid for five minutes. The refund API
+  reads the roles from it and does not ask anybody else.
+* A *refresh token*, a random value. With it you can get a new access token without your password.
+
+[cols="1,2,3",options="header"]
+|===
+| User | Roles | How they got `refund-approver`
+| Sam | `clerk`, `refund-approver` | Assigned to Sam
+| Tina | `clerk`, `refund-approver` | Through her team
+| Olga | `clerk`, `refund-approver` | Assigned to Olga
+|===
+
+Because the refund API trusts the token, a role that you revoke does not disappear at once. A token
+that is already out there keeps it until it expires. PetBuddy accepts that: five minutes is short.
+
+The question in this lesson is what happens *after* those five minutes.
+
+The clock in this lesson is not a real one. A button moves it forward, so you do not have to wait.

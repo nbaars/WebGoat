@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/revokedrole.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="rr-config" th:attr="data-office-url=@{/RevokedRole/office}"></span>
+
+<!-- 1. The back office -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1: refresh -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_assignment1.adoc}"></div>
+    <div class="attack-container rr-lab" id="rr-refresh-lab" data-lab="REFRESH">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="row g-3">
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header">Admin</div>
+                    <div class="card-body">
+                        <p class="mb-1">Time: <strong class="rr-now"></strong></p>
+                        <p>Sam's roles in the directory: <span class="rr-roles"></span></p>
+                        <div class="rr-actions">
+                            <button type="button" class="btn btn-warning" data-action="revoke">Revoke refund-approver</button>
+                            <button type="button" class="btn btn-secondary" data-action="wait">Move the clock 5 minutes</button>
+                            <button type="button" class="btn btn-secondary" data-action="reset">Start over</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header">Sam</div>
+                    <div class="card-body">
+                        <div class="rr-actions">
+                            <button type="button" class="btn btn-primary" data-action="login">Log in</button>
+                            <button type="button" class="btn btn-primary" data-action="refresh">Refresh</button>
+                            <button type="button" class="btn btn-secondary" data-action="logout">Log out</button>
+                        </div>
+                        <p class="rr-message" role="status"></p>
+                        <label for="rr-refresh-access">Access token</label>
+                        <textarea id="rr-refresh-access" class="form-control rr-access" rows="3" spellcheck="false" placeholder="Log in first"></textarea>
+                        <label for="rr-refresh-refresh">Refresh token</label>
+                        <input id="rr-refresh-refresh" class="form-control rr-refresh" type="text" spellcheck="false" autocomplete="off"/>
+                        <p class="rr-claims-title">What the access token says</p>
+                        <div class="rr-claims"></div>
+                        <form class="attack-form" id="rr-refresh-form" method="POST" additionalHeaders="rrRefreshHeaders"
+                              th:action="@{/RevokedRole/refresh/refund}">
+                            <button type="submit" class="btn btn-danger">Approve a refund with this access token</button>
+                        </form>
+                        <div class="attack-feedback"></div>
+                        <div class="attack-output"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Assignment 2: login -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_assignment2.adoc}"></div>
+    <div class="attack-container rr-lab" id="rr-login-lab" data-lab="LOGIN">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="row g-3">
+            <div class="col-lg-5">
+                <div class="card h-100">
+                    <div class="card-header">Admin</div>
+                    <div class="card-body">
+                        <p class="mb-1">Time: <strong class="rr-now"></strong></p>
+                        <p>Sam's roles in the directory: <span class="rr-roles"></span></p>
+                        <div class="rr-actions">
+                            <button type="button" class="btn btn-warning" data-action="revoke">Revoke refund-approver</button>
+                            <button type="button" class="btn btn-secondary" data-action="wait">Move the clock 5 minutes</button>
+                            <button type="button" class="btn btn-secondary" data-action="reset">Start over</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="card h-100">
+                    <div class="card-header">Sam</div>
+                    <div class="card-body">
+                        <div class="rr-actions">
+                            <button type="button" class="btn btn-primary" data-action="login">Log in</button>
+                            <button type="button" class="btn btn-primary" data-action="refresh">Refresh</button>
+                            <button type="button" class="btn btn-secondary" data-action="logout">Log out</button>
+                        </div>
+                        <p class="rr-message" role="status"></p>
+                        <label for="rr-login-access">Access token</label>
+                        <textarea id="rr-login-access" class="form-control rr-access" rows="3" spellcheck="false" placeholder="Log in first"></textarea>
+                        <label for="rr-login-refresh">Refresh token</label>
+                        <input id="rr-login-refresh" class="form-control rr-refresh" type="text" spellcheck="false" autocomplete="off"/>
+                        <p class="rr-claims-title">What the access token says</p>
+                        <div class="rr-claims"></div>
+                        <form class="attack-form" id="rr-login-form" method="POST" additionalHeaders="rrLoginHeaders"
+                              th:action="@{/RevokedRole/login/refund}">
+                            <button type="submit" class="btn btn-danger">Approve a refund with this access token</button>
+                        </form>
+                        <div class="attack-feedback"></div>
+                        <div class="attack-output"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Where rights should come from -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_source.adoc}"></div>
+</div>
+
+<!-- 5. Assignment 3: fix the token service -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_assignment3.adoc}"></div>
+    <div class="attack-container rr-form">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="rr-fix-form" method="POST" th:action="@{/RevokedRole/fix}">
+            <label for="rr-fix-refresh">On a refresh, the new token gets its roles from</label>
+            <select id="rr-fix-refresh" name="refresh" class="form-select">
+                <option value="">Choose one</option>
+                <option value="COPY_TOKEN">the old access token</option>
+                <option value="SESSION_RECORD">the session, which stores them at login</option>
+                <option value="COPY_TOKEN_END_SESSION_ON_REVOKE">the old access token, and the session ends when an admin removes a role</option>
+                <option value="DIRECTORY">the user directory</option>
+            </select>
+            <label for="rr-fix-login">On a login while a session is still open, the new token gets its roles from</label>
+            <select id="rr-fix-login" name="login" class="form-select">
+                <option value="">Choose one</option>
+                <option value="REUSE_SESSION">the open session</option>
+                <option value="DIRECTORY">the user directory</option>
+            </select>
+            <label for="rr-fix-lifetime">An access token is valid for</label>
+            <select id="rr-fix-lifetime" name="lifetime" class="form-select">
+                <option value="">Choose one</option>
+                <option value="5">5 minutes</option>
+                <option value="120">120 minutes</option>
+            </select>
+            <div class="rr-actions">
+                <button type="submit" class="btn btn-primary">Build the service and check it</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Assignment 4: the contract test -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_assignment4.adoc}"></div>
+    <div class="attack-container rr-form">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="rr-test-form" method="POST" th:action="@{/RevokedRole/contract-test}">
+            <label for="rr-test-first">Sam logs in for the first time</label>
+            <select id="rr-test-first" name="firstLogin" class="form-select">
+                <option value="">Choose one</option>
+                <option value="AFTER">after the revocation</option>
+                <option value="BEFORE">before the revocation</option>
+            </select>
+            <label for="rr-test-routes">After the revocation, Sam gets a new token with</label>
+            <select id="rr-test-routes" name="routes" class="form-select">
+                <option value="">Choose one</option>
+                <option value="LOGIN">a login</option>
+                <option value="REFRESH">a refresh</option>
+                <option value="BOTH">a login, and in a second run a refresh</option>
+            </select>
+            <label for="rr-test-assertion">The test checks that</label>
+            <select id="rr-test-assertion" name="assertion" class="form-select">
+                <option value="">Choose one</option>
+                <option value="TOKEN">the new token does not contain the role</option>
+                <option value="REFUND">the refund API refuses the new token</option>
+                <option value="BOTH">the token does not contain the role and the refund API refuses it</option>
+            </select>
+            <label for="rr-test-control">Olga, who keeps the role</label>
+            <select id="rr-test-control" name="control" class="form-select">
+                <option value="">Choose one</option>
+                <option value="NONE">is not in the test</option>
+                <option value="OLGA">must still be able to approve a refund</option>
+            </select>
+            <p class="rr-claims-title">Your test</p>
+            <pre class="rr-code" id="rr-test-code"></pre>
+            <div class="rr-actions">
+                <button type="submit" class="btn btn-primary">Run the test against all six builds</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Take it to your own token service -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/revokedrole/documentation/RevokedRole_mitigations.adoc}"></div>
+</div>
+
+<script th:src="@{/lesson_js/revokedrole.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

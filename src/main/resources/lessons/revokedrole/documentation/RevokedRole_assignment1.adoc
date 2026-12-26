@@ -1,0 +1,9 @@
+== Outlive the revocation
+
+You are Sam. Log in, and you can approve a refund.
+
+Then the admin revokes your `refund-approver` role. Your current token still works for a few minutes,
+and PetBuddy knows that. Approve a refund with a *new* token, after all tokens from before the
+revocation have expired.
+
+The buttons for the admin and the clock are on the left. Sam's buttons are on the right.
