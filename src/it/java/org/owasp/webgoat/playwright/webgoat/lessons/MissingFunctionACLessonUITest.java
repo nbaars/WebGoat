@@ -81,6 +81,7 @@ class MissingFunctionACLessonUITest extends PlaywrightTest {
     assertThat(lessonPage.feedback()).containsText("Congrats!");
     assertSolved("2", "3", "4");
 
+    lessonPage.openOverview();
     assertThat(
             lessonPage
                 .menuEntry(MissingFunctionACLessonPage.TITLE)

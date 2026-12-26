@@ -10,7 +10,7 @@
 
 import { AppEvent } from './core/bus.js';
 import { Endpoint } from './core/api.js';
-import { t } from './core/i18n.js';
+import { t, tOptional } from './core/i18n.js';
 import { Hint } from './domain/hint.js';
 import { MenuCategory, menuSignature } from './domain/menu.js';
 import { Progress } from './domain/progress.js';
@@ -138,7 +138,7 @@ export class ServerSync {
     /** @type {MenuItemDto[]} */
     const dtos = await this.#api.json(Endpoint.MENU).catch(() => null);
     if (!dtos) return;
-    const menu = Object.freeze(dtos.map((dto) => MenuCategory.fromDto(dto, t)));
+    const menu = Object.freeze(dtos.map((dto) => MenuCategory.fromDto(dto, { t: (key) => t(key), optional: tOptional })));
     if (menuSignature(menu) !== menuSignature(this.#store.state.menu)) this.#store.set({ menu });
   }
 

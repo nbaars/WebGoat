@@ -101,7 +101,11 @@ public class LessonProgress {
     return assignments.stream().collect(Collectors.toMap(a -> a, AssignmentProgress::isSolved));
   }
 
-  long numberOfSolvedAssignments() {
+  public int numberOfAssignments() {
+    return assignments.size();
+  }
+
+  public long numberOfSolvedAssignments() {
     return assignments.stream().filter(AssignmentProgress::isSolved).count();
   }
 }

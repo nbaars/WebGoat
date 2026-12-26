@@ -24,6 +24,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.owasp.webgoat.container.lessons.Assignment;
 import org.owasp.webgoat.container.lessons.Category;
 import org.owasp.webgoat.container.lessons.Lesson;
+import org.owasp.webgoat.container.lessons.Level;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.owasp.webgoat.container.session.Course;
 import org.owasp.webgoat.container.users.LessonProgress;
 import org.owasp.webgoat.container.users.UserProgress;
@@ -84,6 +86,29 @@ public class LessonMenuServiceTest {
         .perform(MockMvcRequestBuilders.get(URL_LESSONMENU_MVC))
         .andExpect(status().isOk()) // .andDo(print())
         .andExpect(jsonPath("$[0].children[0].complete", CoreMatchers.is(true)));
+  }
+
+  @Test
+  void lessonHasProgressLevelAndTopics() throws Exception {
+    Lesson l1 = Mockito.mock(Lesson.class);
+    when(l1.getTitle()).thenReturn("ZA");
+    when(l1.getLevel()).thenReturn(Level.ADVANCED);
+    when(l1.getTopics()).thenReturn(List.of(Topic.AI, Topic.INJECTION));
+    when(lessonTracker.numberOfAssignments()).thenReturn(6);
+    when(lessonTracker.numberOfSolvedAssignments()).thenReturn(2L);
+    when(course.getLessons(any())).thenReturn(List.of(l1));
+    when(course.getCategories()).thenReturn(List.of(Category.BROKEN_ACCESS_CONTROL));
+    when(userTracker.getLessonProgress(any(Lesson.class))).thenReturn(lessonTracker);
+    when(userTrackerRepository.findByUser(any())).thenReturn(userTracker);
+
+    mockMvc
+        .perform(MockMvcRequestBuilders.get(URL_LESSONMENU_MVC))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].children[0].assignments", CoreMatchers.is(6)))
+        .andExpect(jsonPath("$[0].children[0].assignmentsSolved", CoreMatchers.is(2)))
+        .andExpect(jsonPath("$[0].children[0].level", CoreMatchers.is("level.advanced")))
+        .andExpect(jsonPath("$[0].children[0].topics[0]", CoreMatchers.is("topic.ai")))
+        .andExpect(jsonPath("$[0].children[0].topics[1]", CoreMatchers.is("topic.injection")));
   }
 
   @Test

@@ -3,7 +3,7 @@
  *
  * Colours are Bootstrap CSS variables (--bs-*) plus a few WebGoat tokens
  * (--wg-*), defined once for [data-bs-theme=light] and once for
- * [data-bs-theme=dark]. The sidebar is dark in both modes.
+ * [data-bs-theme=dark].
  */
 
 :root,
@@ -33,6 +33,9 @@
   --wg-code-bg: #151b24;
   --wg-code-border: #222a36;
   --wg-code-text: #e6e9ef;
+  --wg-current-bg: #fbe9e9;
+  --wg-current-text: #9a2418;
+  --wg-shadow: rgb(29 36 51 / 18%);
   --wg-tone-green: #12663a;
   --wg-tone-blue: #1d4ed8;
   --wg-tone-purple: #7e22ce;
@@ -82,6 +85,9 @@
   --wg-code-bg: #0b0f15;
   --wg-code-border: #222a36;
   --wg-code-text: #e6e9ef;
+  --wg-current-bg: #2b1a1d;
+  --wg-current-text: #ffc2b8;
+  --wg-shadow: rgb(0 0 0 / 60%);
   --wg-tone-green: #4ade80;
   --wg-tone-blue: #93b4ff;
   --wg-tone-purple: #d8b4fe;
@@ -190,21 +196,6 @@ body {
   min-height: 100vh;
 }
 
-.wg-sidebar {
-  flex: 0 0 280px;
-  width: 280px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 20px 14px;
-  background: #0b0f15;
-  color: #e6e9ef;
-}
-
 .wg-main {
   flex: 1 1 auto;
   min-width: 0;
@@ -216,8 +207,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 8px;
-  color: #fff;
+  color: var(--bs-body-color);
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -225,7 +215,7 @@ body {
 }
 
 .wg-brand:hover {
-  color: #fff;
+  color: var(--bs-body-color);
 }
 
 .wg-logo {
@@ -239,19 +229,6 @@ body {
   background: var(--wg-accent);
   color: #fff;
   font-size: 15px;
-}
-
-.wg-sidebar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.wg-overall-progress {
-  padding: 0 8px;
-  color: #a7b0c0;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
 }
 
 /* top bar */
@@ -268,22 +245,18 @@ body {
   background: var(--bs-body-bg);
 }
 
-.wg-topbar-start,
 .wg-actions {
-  flex: 1 1 0;
+  flex: 0 0 auto;
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.wg-actions {
-  justify-content: flex-end;
-}
-
 .wg-search {
   position: relative;
-  flex: 0 1 620px;
-  min-width: 240px;
+  flex: 1 1 220px;
+  max-width: 300px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -424,218 +397,438 @@ body {
   color: var(--bs-body-color);
 }
 
-/* ---------------------------------------------------------------- menu */
+/* ----------------------------------------------------- lesson overview */
 
-#menu-container {
+.wg-switcher {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  margin-left: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--wg-search-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-weight: 500;
+}
+
+.wg-switcher[hidden] {
+  display: none;
+}
+
+.wg-switcher:hover,
+.wg-switcher:focus-visible,
+.wg-switcher[aria-expanded='true'] {
+  background: var(--wg-hover);
+}
+
+.wg-switcher-code {
+  color: var(--bs-secondary-color);
+}
+
+.wg-switcher-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wg-switcher-progress {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-switcher-chevron {
+  color: var(--bs-secondary-color);
+  font-size: 13px;
+  transition: transform 0.15s ease;
+}
+
+[aria-expanded='true'] > .wg-switcher-chevron {
+  transform: rotate(180deg);
+}
+
+.wg-status-new {
+  color: var(--bs-secondary-color);
+}
+
+.wg-status-busy {
+  color: var(--wg-warn-text);
+}
+
+.wg-status-solved {
+  color: var(--wg-ok);
+}
+
+/* The overview over the page, under the top bar. */
+.wg-overview-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 24px;
+  left: 24px;
+  max-height: calc(100vh - 100% - 28px);
+  overflow-y: auto;
+  padding: 20px 20px 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 14px;
+  background: var(--wg-surface);
+  box-shadow: 0 24px 60px var(--wg-shadow);
+}
+
+/* The bar on the home page. Its height is fixed, so the lessons stay where they are when the text changes. */
+.wg-home {
+  position: sticky;
+  z-index: 2;
+  top: 68px;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  min-height: 162px;
+  margin-bottom: 26px;
+  padding: 22px 28px;
+  border-radius: 14px;
+  background: var(--wg-surface);
+  box-shadow: 0 0 0 12px var(--bs-body-bg);
+}
+
+.wg-home-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.wg-home-main p {
+  margin: 0;
+}
+
+.wg-home-lead {
+  color: var(--bs-secondary-color);
   font-size: 14px;
 }
 
-#menu-container ul {
+.wg-home-title {
+  margin: 4px 0 6px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.wg-home-text {
+  max-width: 820px;
+  color: var(--wg-soft);
+  text-wrap: balance;
+}
+
+.wg-home-facts {
+  display: flex;
+  flex: 0 0 210px;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--wg-soft);
+  font-size: 14px;
+}
+
+.wg-home-facts strong {
+  font-weight: 600;
+}
+
+.wg-home-totals {
+  display: flex;
+  gap: 36px;
+}
+
+.wg-home-number {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-home-number span {
+  color: var(--bs-secondary-color);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.wg-home-label {
+  color: var(--bs-secondary-color);
+  font-size: 13px;
+}
+
+a.wg-button-primary {
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+a.wg-button-primary:hover {
+  color: #fff;
+}
+
+.wg-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 14px;
+}
+
+.wg-overview ul,
+.wg-overview ol {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.wg-nav-heading {
-  margin: 0;
-  padding: 0 10px 4px;
-  color: #8b95a7;
+.wg-overview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.wg-overview-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.wg-overview-filter {
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wg-soft);
+  white-space: nowrap;
+}
+
+.wg-overview-filter:hover {
+  background: var(--wg-hover);
+  color: var(--bs-body-color);
+}
+
+.wg-overview-filter[aria-pressed='true'] {
+  background: var(--wg-chip);
+  color: var(--bs-body-color);
+}
+
+.wg-overview-count {
+  color: var(--bs-secondary-color);
   font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.wg-overview-count.complete {
+  color: var(--wg-ok);
+}
+
+.wg-overview-categories {
+  columns: 4 240px;
+  column-gap: 24px;
+}
+
+.wg-overview-steps {
+  columns: 3 280px;
+  column-gap: 24px;
+}
+
+.wg-overview-steps li {
+  break-inside: avoid;
+  padding: 3px 0;
+}
+
+.wg-overview-category {
+  break-inside: avoid;
+  padding-bottom: 16px;
+}
+
+.wg-overview-category h2 {
+  margin: 0;
+}
+
+.wg-overview-category h2 button {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  width: 100%;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
 }
 
-.wg-nav-item {
-  margin-bottom: 2px;
-  border-radius: 10px;
+.wg-overview-category h2 button:hover {
+  background: var(--wg-hover);
 }
 
-.wg-nav-item.open,
-.wg-nav-category:hover,
-.wg-nav-category:focus-visible {
-  background: #151b24;
+.wg-overview-code {
+  color: var(--bs-secondary-color);
+  font-weight: 500;
 }
 
-.wg-nav-category {
+.wg-overview-name {
+  flex: 1;
+}
+
+.wg-overview-bar {
+  height: 3px;
+  margin: 5px 8px 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--wg-ok) var(--wg-progress), var(--wg-track) 0);
+}
+
+.wg-overview-lesson {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: #c3cad6;
-  font-weight: 500;
-  text-align: left;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  gap: 8px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: var(--bs-body-color);
+  line-height: 1.35;
+  text-decoration: none;
 }
 
-.wg-nav-category:hover,
-.wg-nav-category:focus-visible,
-.wg-nav-category[aria-expanded='true'] {
-  color: #fff;
+.wg-overview-lesson.solved {
+  color: var(--bs-secondary-color);
 }
 
-.wg-nav-category[aria-expanded='true'] {
-  font-weight: 600;
+.wg-overview-lesson:hover,
+.wg-overview-lesson:focus-visible {
+  background: var(--wg-hover);
+  color: var(--bs-body-color);
 }
 
-.wg-nav-name {
+.wg-overview-lesson[aria-current='page'] {
+  background: var(--wg-current-bg);
+  color: var(--wg-current-text);
+}
+
+.wg-overview :is(a, button):focus-visible {
+  outline: 2px solid var(--wg-accent-text);
+  outline-offset: -2px;
+}
+
+.wg-overview-title {
   flex: 1;
   min-width: 0;
 }
 
-.wg-nav-code {
-  color: #8b95a7;
-  font-size: 12px;
-  font-weight: 500;
-  transition: color 0.15s ease;
-}
-
-.wg-nav-category:hover .wg-nav-code,
-.wg-nav-category:focus-visible .wg-nav-code,
-.wg-nav-category[aria-expanded='true'] .wg-nav-code {
-  color: #ff9b8c;
-}
-
-/* Progress ring: a conic gradient with the middle masked out. */
-.wg-nav-ring {
-  position: relative;
+.wg-overview-step {
   flex: none;
-  display: grid;
-  place-items: center;
   width: 20px;
-  height: 20px;
-  color: #4ade80;
-  font-size: 14px;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
 }
 
-.wg-nav-ring::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(#4ade80 var(--wg-progress), #36404f 0);
-  -webkit-mask: radial-gradient(closest-side, transparent 74%, #000 76%);
-  mask: radial-gradient(closest-side, transparent 74%, #000 76%);
+.wg-overview-busy {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.wg-nav-lessons a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 36px;
-  margin: 0 6px 1px;
-  padding: 6px 10px 6px 34px;
-  border-radius: 7px;
-  color: #a7b0c0;
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
+.wg-overview .lesson-complete {
+  color: var(--wg-ok);
 }
 
-.wg-nav-lessons li:last-child a {
-  margin-bottom: 6px;
-}
-
-/* Hovering a lesson previews the look of the selected one. */
-.wg-nav-lessons a:hover,
-.wg-nav-lessons a:focus-visible,
-.wg-nav-lessons a[aria-current='page'] {
-  background: var(--wg-accent);
-  color: #fff;
-}
-
-.wg-nav-lessons a[aria-current='page'] {
+.wg-overview-outside {
+  margin: 14px 8px 6px;
+  color: var(--bs-secondary-color);
+  font-size: 13px;
   font-weight: 600;
 }
 
-.wg-nav-lessons .lesson-complete {
-  color: #4ade80;
+.wg-overview-none {
+  margin: 0;
+  padding: 8px 8px 20px;
+  color: var(--bs-secondary-color);
 }
 
-.wg-nav-lessons a:hover .lesson-complete,
-.wg-nav-lessons a:focus-visible .lesson-complete,
-.wg-nav-lessons a[aria-current='page'] .lesson-complete {
-  color: #fff;
+/* Only in the panel; on the home page the bar above the lessons has this text. */
+.wg-overview-detail {
+  display: none;
+}
+
+.wg-overview-panel .wg-overview-detail {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 66px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--wg-surface);
+  color: var(--bs-secondary-color);
+  font-size: 13px;
+}
+
+.wg-overview-detail > span {
+  flex: none;
+}
+
+.wg-overview-detail-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wg-overview-detail-text strong {
+  color: var(--bs-body-color);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* ---------------------------------------------------------- path (track) */
 
 .wg-path {
   position: relative;
+  margin-left: auto;
 }
 
-.wg-path-chip {
+.wg-path-switcher {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 12px;
-  border: 1px solid #2a3342;
-  border-radius: 10px;
-  background: #151b24;
-  color: #fff;
-  text-align: left;
-}
-
-.wg-path-chip:hover,
-.wg-path-chip:focus-visible {
-  border-color: #4a5568;
-}
-
-.wg-path-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 30px;
-  height: 30px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--wg-search-border);
   border-radius: 8px;
-  background: #1e2a4a;
-  color: #93b4ff;
-  font-size: 16px;
+  background: transparent;
+  color: var(--bs-body-color);
 }
 
-.wg-path-label {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
+.wg-path-switcher:hover {
+  background: var(--wg-hover);
 }
 
 .wg-path-caption {
-  color: #8b95a7;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.wg-path-name {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.wg-path-chevron {
-  color: #8b95a7;
-  transition: transform 0.15s ease;
-}
-
-.wg-path-chip[aria-expanded='true'] .wg-path-chevron {
-  transform: rotate(180deg);
+  color: var(--bs-secondary-color);
 }
 
 .wg-path-options {
-  margin: 6px 0 0;
-  padding: 6px;
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 280px;
+  max-width: calc(100vw - 48px);
+  border: 1px solid var(--bs-border-color);
   border-radius: 10px;
-  background: #151b24;
-  list-style: none;
+  background: var(--wg-surface);
+  box-shadow: 0 12px 30px var(--wg-shadow);
+}
+
+.wg-overview .wg-path-options {
+  padding: 6px;
 }
 
 .wg-path-option {
@@ -648,18 +841,17 @@ body {
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #c3cad6;
+  color: var(--bs-body-color);
   text-align: left;
+  text-decoration: none;
 }
 
-.wg-path-option:hover,
-.wg-path-option:focus-visible {
-  background: #222a36;
-  color: #fff;
+.wg-path-option:hover {
+  background: var(--wg-hover);
+  color: var(--bs-body-color);
 }
 
 .wg-path-option[aria-pressed='true'] {
-  color: #fff;
   font-weight: 600;
 }
 
@@ -668,76 +860,55 @@ body {
   min-width: 0;
 }
 
-.wg-path-option-count {
-  color: #8b95a7;
-  font-size: 12px;
+.wg-path-option .bi {
+  color: var(--wg-accent-text);
 }
 
-.wg-path-option .bi-check-lg {
-  color: #ff9b8c;
-}
+/* ----------------------------------------------- previous / next lesson */
 
-.wg-path-steps {
+.wg-lesson-steps {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--bs-border-color);
 }
 
-.wg-path-progress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 4px;
-  color: #8b95a7;
-  font-size: 12px;
+.wg-lesson-steps:empty {
+  display: none;
 }
 
-.wg-path-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #4ade80 var(--wg-progress), #2a3342 0);
-}
-
-.wg-path-lessons {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wg-path-lessons a {
+.wg-lesson-step {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  color: #c3cad6;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--bs-body-color);
   text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.wg-path-lessons a.complete {
-  color: #8b95a7;
+.wg-lesson-step[hidden] {
+  display: none;
 }
 
-.wg-path-lessons a:hover,
-.wg-path-lessons a:focus-visible {
-  background: #151b24;
-  color: #fff;
+.wg-lesson-step:hover {
+  background: var(--wg-hover);
+  color: var(--bs-body-color);
 }
 
-.wg-path-lessons a[aria-current='page'] {
-  background: var(--wg-accent);
-  color: #fff;
-  font-weight: 600;
+#next-lesson {
+  flex-direction: row-reverse;
+  margin-left: auto;
+  text-align: right;
 }
 
-.wg-path-title {
-  flex: 1;
-  min-width: 0;
+.wg-lesson-step-label {
+  display: block;
+  color: var(--bs-secondary-color);
+  font-size: 12px;
 }
 
 /* ---------------------------------------------------------- pagination */
@@ -1026,238 +1197,20 @@ body {
 
 /* ---------------------------------------------------------- responsive */
 
-/* The narrow menu's code or icon, the heading of its flyout and the location line only show in the rail. */
-.wg-nav-short,
-.wg-nav-flyout-head,
-.wg-location {
-  display: none;
-}
-
-/* The narrow menu with a track: the path icon and a ring per lesson with its step number. */
-@media (min-width: 992px) {
-  [data-wg-menu='collapsed'] .wg-path-chip {
-    justify-content: center;
-    width: 48px;
-    padding: 8px;
-  }
-
-  [data-wg-menu='collapsed'] .wg-path-label,
-  [data-wg-menu='collapsed'] .wg-path-chevron,
-  [data-wg-menu='collapsed'] .wg-path-title,
-  [data-wg-menu='collapsed'] .wg-path-progress > span:first-child {
-    display: none;
-  }
-
-  [data-wg-menu='collapsed'] .wg-path-options {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: calc(100% + 12px);
-    width: 260px;
-    margin: 0;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-  }
-
-  [data-wg-menu='collapsed'] .wg-path-lessons a {
-    justify-content: center;
-    padding: 6px;
-  }
-}
-
-/*
- * The narrow menu on large screens: a rail with a ring per category. Hovering or
- * focusing a category shows its lessons next to the rail (menu.js places them).
- */
-@media (min-width: 992px) {
-  /* A sticky sidebar is a stacking context: it has to be above the page for its flyouts to be. */
-  [data-wg-menu='collapsed'] .wg-sidebar {
-    z-index: 1030;
-    flex-basis: 72px;
-    width: 72px;
-    padding: 16px 0;
-    gap: 14px;
-    align-items: center;
-  }
-
-  [data-wg-menu='collapsed'] .wg-sidebar-head {
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  [data-wg-menu='collapsed'] .wg-brand {
-    padding: 0;
-  }
-
-  [data-wg-menu='collapsed'] .wg-brand > :not(.wg-logo),
-  [data-wg-menu='collapsed'] .wg-nav-heading,
-  [data-wg-menu='collapsed'] .wg-nav-category > .wg-nav-name,
-  [data-wg-menu='collapsed'] .wg-nav-category > .wg-nav-code,
-  [data-wg-menu='collapsed'] .wg-nav-check,
-  [data-wg-menu='collapsed'] #lesson-breadcrumb {
-    display: none;
-  }
-
-  [data-wg-menu='collapsed'] .wg-overall-progress {
-    padding: 0;
-    font-size: 11px;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-group + .wg-nav-group {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #222a36;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-item,
-  [data-wg-menu='collapsed'] .wg-nav-item.open {
-    margin-bottom: 4px;
-    background: transparent;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-category {
-    justify-content: center;
-    width: 52px;
-    min-height: 48px;
-    margin: 0 10px;
-    padding: 0;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-ring {
-    width: 40px;
-    height: 40px;
-    color: #c3cad6;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-short {
-    display: block;
-  }
-
-  [data-wg-menu='collapsed'] i.wg-nav-short {
-    font-size: 16px;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-ring.complete {
-    color: #4ade80;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-category[aria-expanded='true'] .wg-nav-ring {
-    color: #ff9b8c;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-lessons {
-    position: fixed;
-    z-index: 1050;
-    top: var(--wg-flyout-top, 80px);
-    left: 64px;
-    width: 300px;
-    max-height: calc(100vh - 24px);
-    overflow-y: auto;
-    padding: 8px;
-    border: 1px solid #2a3342;
-    border-radius: 12px;
-    background: #151b24;
-    box-shadow: 0 16px 40px rgb(0 0 0 / 45%);
-    display: none !important;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-item:is(:hover, :focus-within) > .wg-nav-lessons {
-    display: block !important;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-flyout-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
-    padding: 6px 8px 10px;
-    border-bottom: 1px solid #222a36;
-    color: #fff;
-    font-weight: 600;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-flyout-head .wg-nav-code {
-    color: #ff9b8c;
-    font-weight: 700;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-flyout-head .wg-nav-name {
-    flex: 1;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-count {
-    color: #a7b0c0;
-    font-size: 12px;
-    font-weight: 500;
-  }
-
-  [data-wg-menu='collapsed'] .wg-nav-lessons a {
-    margin: 0 0 1px;
-    padding-left: 10px;
-  }
-
-  /* The location line takes the room next to the menu button; the search box gets narrower. */
-  [data-wg-menu='collapsed'] .wg-topbar-start {
-    min-width: 0;
-  }
-
-  [data-wg-menu='collapsed'] .wg-search {
-    flex-basis: 440px;
-  }
-
-  [data-wg-menu='collapsed'] .wg-actions {
-    flex: 0 0 auto;
-  }
-
-  [data-wg-menu='collapsed'] .wg-location {
-    display: block;
-    min-width: 0;
-    margin-left: 6px;
-    overflow: hidden;
-    color: var(--bs-secondary-color);
-    font-size: 14px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .wg-location-code {
-    color: var(--wg-accent-text);
-    font-weight: 700;
-  }
-
-  .wg-location-name {
-    color: var(--bs-body-color);
-    font-weight: 600;
-  }
-
-  .wg-location-separator {
-    margin: 0 8px;
-    color: var(--wg-control-border);
-  }
-
-  .wg-location-code {
-    margin-right: 8px;
-  }
-}
-
 @media (max-width: 991.98px) {
-  .wg-sidebar {
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 1040;
-    transform: translateX(-100%);
-    transition: transform 0.2s ease;
+  /* Next to the lessons there is no room for the bar to stay on the screen. */
+  .wg-home {
+    position: static;
+    flex-wrap: wrap;
+    gap: 20px 36px;
   }
 
-  .wg-shell.wg-menu-open .wg-sidebar {
-    transform: none;
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-  }
-
-  .wg-search {
-    order: 3;
+  .wg-home-main {
     flex-basis: 100%;
+  }
+
+  .wg-home-facts {
+    flex-basis: auto;
   }
 
   #lesson-content-wrapper {
@@ -1268,6 +1221,69 @@ body {
   .wg-topbar {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .wg-overview-panel {
+    right: 16px;
+    left: 16px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* A row of its own under the logo and the actions. */
+  .wg-switcher {
+    order: 1;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  .wg-switcher-title {
+    flex: 1;
+    text-align: left;
+  }
+
+  .wg-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .wg-path {
+    margin-left: 0;
+  }
+
+  .wg-path-options {
+    right: auto;
+    left: 0;
+  }
+
+  /* There is no mouse to point with, and the lessons need the height. */
+  .wg-overview-panel .wg-overview-detail {
+    display: none;
+  }
+
+  .wg-overview-lesson {
+    min-height: 40px;
+  }
+
+  .wg-lesson-step {
+    padding: 6px 0;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .wg-brand > :not(.wg-logo) {
+    display: none;
+  }
+
+  .wg-auth-brand > :not(.wg-logo) {
+    display: inline;
+  }
+}
+
+/* On a low screen the bar would take the room of the lessons. */
+@media (max-height: 699.98px) {
+  .wg-home {
+    position: static;
   }
 }
 
@@ -1316,10 +1332,8 @@ body {
 
 /* ---------------------------------------------------------- path picker */
 
-/* The path picker is a page of its own: no menu, no lesson heading. */
-.wg-onboarding .wg-sidebar,
-.wg-onboarding .wg-menu-toggle,
-.wg-onboarding .wg-page-head {
+/* The path picker and the overview have a heading of their own. */
+.wg-own-heading .wg-page-head {
   display: none;
 }
 
@@ -1577,11 +1591,6 @@ body {
 
 .wg-choose-import-text {
   flex: 1 1 220px;
-}
-
-.wg-path-guide {
-  color: #93b4ff;
-  text-decoration: none;
 }
 
 @media (max-width: 575.98px) {

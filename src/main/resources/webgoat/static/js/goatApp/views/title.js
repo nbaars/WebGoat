@@ -19,6 +19,8 @@ const OVERVIEW_TITLES = Object.freeze({
   [RouteKind.REPORT_CARD]: 'Report card',
   [RouteKind.ADMIN_PANEL]: 'Administration',
   [RouteKind.CHOOSE_PATH]: 'path.heading',
+  // The overview has its own heading.
+  [RouteKind.OVERVIEW]: '',
 });
 
 /** @param {AppState} state */
@@ -28,7 +30,7 @@ function titleOf(state) {
 
 /** @param {AppState} state */
 function tagsOf(state) {
-  return OVERVIEW_TITLES[state.route.kind] ? null : state.lessonTags;
+  return state.route.kind in OVERVIEW_TITLES ? null : state.lessonTags;
 }
 
 /**
@@ -37,7 +39,7 @@ function tagsOf(state) {
  * @param {AppState} state
  */
 function breadcrumbOf(state) {
-  if (OVERVIEW_TITLES[state.route.kind]) return 'Overview';
+  if (state.route.kind in OVERVIEW_TITLES) return 'Overview';
   const category = currentCategory(state);
   return category ? `Lessons / ${category.title}` : '';
 }

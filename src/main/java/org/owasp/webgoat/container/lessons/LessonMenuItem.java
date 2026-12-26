@@ -6,6 +6,8 @@ package org.owasp.webgoat.container.lessons;
 
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
 
 public class LessonMenuItem {
 
@@ -15,6 +17,17 @@ public class LessonMenuItem {
   private boolean complete;
   private String link;
   private int ranking;
+
+  /** Number of assignments of a lesson, and how many of them the user solved. */
+  @Getter @Setter private int assignments;
+
+  @Getter @Setter private int assignmentsSolved;
+
+  /** Label key of the level of a lesson, {@code null} when it has none. */
+  @Getter @Setter private String level;
+
+  /** Label keys of the topics of a lesson. */
+  @Getter @Setter private List<String> topics = List.of();
 
   /**
    * Getter for the field <code>name</code>.

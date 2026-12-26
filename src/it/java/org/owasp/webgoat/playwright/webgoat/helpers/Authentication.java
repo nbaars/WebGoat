@@ -95,8 +95,8 @@ public class Authentication {
   /**
    * A page in a new browser context, logged in to WebGoat and WebWolf with new sessions.
    *
-   * @param everyLesson whether the user picks "every lesson", so the start page is the first
-   *     lesson and the menu has every category, as before there were paths; a user who has not
+   * @param everyLesson whether the user picks "every lesson", so the start page is the
+   *     overview with every category; a user who has not
    *     picked yet lands on the path picker
    */
   private static Page newPage(Browser browser, User user, boolean everyLesson) {

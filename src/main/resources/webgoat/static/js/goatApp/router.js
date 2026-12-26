@@ -12,6 +12,7 @@
  *   #reportCard              report card
  *   #adminPanel              administration (admins only)
  *   #choosePath              the path picker, opened on the first visit
+ *   #overview                every lesson with its progress, the start page after that
  */
 
 import { bareLessonName } from './domain/lesson.js';
@@ -23,6 +24,7 @@ export const RouteKind = Object.freeze({
   REPORT_CARD: 'reportCard',
   ADMIN_PANEL: 'adminPanel',
   CHOOSE_PATH: 'choosePath',
+  OVERVIEW: 'overview',
 });
 
 /** @typedef {typeof RouteKind[keyof typeof RouteKind]} RouteKindValue */
@@ -50,7 +52,7 @@ export class Route {
   static ADMIN_PANEL = new Route(RouteKind.ADMIN_PANEL);
   static CHOOSE_PATH = new Route(RouteKind.CHOOSE_PATH);
   /** Opened when the address has no route. */
-  static START = Route.lesson('WebGoatIntroduction');
+  static START = new Route(RouteKind.OVERVIEW);
 
   /**
    * @param {string} name lesson name, with or without `.lesson`
@@ -86,6 +88,7 @@ export class Route {
       case RouteKind.REPORT_CARD:
       case RouteKind.ADMIN_PANEL:
       case RouteKind.CHOOSE_PATH:
+      case RouteKind.OVERVIEW:
         return `#${this.kind}`;
       default:
         return '#';
@@ -126,6 +129,7 @@ const ROUTES = Object.freeze([
   { pattern: 'reportCard', create: () => Route.REPORT_CARD },
   { pattern: 'adminPanel', create: () => Route.ADMIN_PANEL },
   { pattern: 'choosePath', create: () => Route.CHOOSE_PATH },
+  { pattern: 'overview', create: () => Route.START },
 ]);
 
 const COMPILED_ROUTES = ROUTES.map(({ pattern, create }) => ({

@@ -7,7 +7,8 @@
 
 /**
  * @typedef {object} PolyglotInstance
- * @property {(key: string) => string} t
+ * @property {(key: string, params?: Record<string, string | number>) => string} t
+ * @property {(key: string) => boolean} has
  *
  * @typedef {object} CustomJs
  * Lesson callbacks registered by lesson scripts (`prepareData`,

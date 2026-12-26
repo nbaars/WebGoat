@@ -7,6 +7,8 @@
 import { t } from '../core/i18n.js';
 
 /** @typedef {import('../core/api.js').TrackDto} TrackDto */
+/** @typedef {import('./menu.js').MenuCategory} MenuCategory */
+/** @typedef {import('./menu.js').MenuLesson} MenuLesson */
 
 /** @param {TrackDto} track */
 export function trackTitle(track) {
@@ -28,4 +30,17 @@ export function trackDetail(track) {
 /** @param {TrackDto} track */
 export function trackLevel(track) {
   return track.level ? t(track.level) : t('path.imported.level');
+}
+
+/**
+ * The menu entries of the lessons of a track, in its order. A lesson that is not in the menu (for
+ * example one left out with `EXCLUDE_LESSONS`) is skipped.
+ *
+ * @param {TrackDto} track
+ * @param {readonly MenuCategory[]} menu
+ * @returns {MenuLesson[]}
+ */
+export function trackLessons(track, menu) {
+  const lessons = menu.flatMap((category) => category.lessons);
+  return track.lessons.flatMap((name) => lessons.find((lesson) => lesson.route.lessonName === name) ?? []);
 }

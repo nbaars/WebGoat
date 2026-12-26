@@ -42,7 +42,7 @@ class AllLessonsSolvedCheck extends PlaywrightTest {
       page.waitForClose(new Page.WaitForCloseOptions().setTimeout(0), () -> {});
     } else {
       var progress = page.locator("#overall-progress").textContent().trim();
-      System.out.println("Progress in the menu: " + progress);
+      System.out.println("Lessons solved: " + progress);
     }
     assertThat(unsolved).as("lessons that are not solved").isEmpty();
   }

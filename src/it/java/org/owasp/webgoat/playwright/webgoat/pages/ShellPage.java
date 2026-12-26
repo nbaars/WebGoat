@@ -4,6 +4,7 @@
  */
 package org.owasp.webgoat.playwright.webgoat.pages;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.owasp.webgoat.playwright.webgoat.PlaywrightTest.webGoatUrl;
 
 import com.microsoft.playwright.Locator;
@@ -14,7 +15,7 @@ import org.owasp.webgoat.playwright.webgoat.pages.lessons.LessonPage;
 import org.owasp.webgoat.playwright.webgoat.helpers.Navigation;
 
 /**
- * The WebGoat shell around the lessons: lesson menu, page navigation, hints, report card and
+ * The WebGoat shell around the lessons: lesson overview, page navigation, hints, report card and
  * administration. Only relies on the ids, classes and roles the lessons and existing tests rely
  * on, so it works against every version of the shell.
  */
@@ -28,7 +29,7 @@ public class ShellPage extends LessonPage {
 
   public ShellPage(Page page) {
     super(page);
-    this.menu = page.locator("#menu-container");
+    this.menu = page.locator("#lesson-overview");
     this.lessonTitle = page.locator("#lesson-title");
     this.visibleLessonPage = page.locator(".lesson-page-wrapper:visible");
     this.hintContent = page.locator("#lesson-hint-content");
@@ -38,17 +39,37 @@ public class ShellPage extends LessonPage {
     Navigation.navigate(getPage(), webGoatUrl("start.mvc#" + hash));
   }
 
-  /** The menu button of a category; its accessible name starts with the full category title. */
-  public Locator menuCategory(String category) {
-    return menu.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(category));
+  /** The home page: the bar to continue with a lesson, above the overview. */
+  public void openHome() {
+    openHash("overview");
+    assertThat(getPage().locator("#overview-page")).isVisible();
   }
 
-  /** Expand a menu category; a category that is already expanded stays open. */
-  public void openCategory(String category) {
-    var button = menuCategory(category);
-    if (!"true".equals(button.getAttribute("aria-expanded"))) {
-      button.click();
+  /** The button in the top bar that names the lesson and opens the overview. */
+  public Locator switcher() {
+    return getPage().locator("#lesson-switcher");
+  }
+
+  /** Open the overview over the lesson; one that is already open stays open. */
+  public void openOverview() {
+    if (!"true".equals(switcher().getAttribute("aria-expanded"))) {
+      switcher().click();
     }
+    assertThat(menu).isVisible();
+  }
+
+  public Locator search() {
+    return getPage().locator("#search");
+  }
+
+  /** The lessons the overview shows, by title. */
+  public Locator shownLessons() {
+    return menu.locator(".wg-overview-title");
+  }
+
+  /** The heading of a category; its accessible name starts with the full category title. */
+  public Locator menuCategory(String category) {
+    return menu.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(category));
   }
 
   public Locator menuLesson(String title) {
@@ -65,12 +86,12 @@ public class ShellPage extends LessonPage {
     return menu.locator("li").filter(new Locator.FilterOptions().setHas(lessonLink(title))).last();
   }
 
-  /** The chip above the menu that names the track the user follows. */
+  /** The button in the overview that names the track the user follows. */
   public Locator pathSwitcher() {
     return getPage().locator("#path-switcher");
   }
 
-  /** Follow a track by its title, or "Every lesson" for the full menu. */
+  /** Follow a track by its title, or "Every lesson" for all of them. The overview must be open. */
   public void choosePath(String title) {
     pathSwitcher().click();
     getPage()
@@ -79,9 +100,9 @@ public class ShellPage extends LessonPage {
         .click();
   }
 
-  /** The numbered lessons of the track, in the menu. */
+  /** The numbered lessons of the track, in the overview. */
   public Locator pathLessons() {
-    return getPage().locator(".wg-path-lessons a .wg-path-title");
+    return getPage().locator("#path-lessons .wg-overview-title");
   }
 
   /** The level and topic badges under the lesson title. */

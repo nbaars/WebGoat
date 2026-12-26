@@ -22,11 +22,11 @@ public class MissingFunctionACLessonPage extends ShellPage {
     super(page);
   }
 
-  /** Open the lesson like a student does, through the lesson menu. */
+  /** Open the lesson like a student does, through the lesson overview. */
   public void openFromMenu() {
     openHash("lesson/WebGoatIntroduction.lesson");
     assertThat(getLessonTitle()).hasText("WebGoat");
-    openCategory("(A1) Broken Access Control");
+    openOverview();
     menuLesson(TITLE).click();
     assertThat(getLessonTitle()).hasText(TITLE);
   }

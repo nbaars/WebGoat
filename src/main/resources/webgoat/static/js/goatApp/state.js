@@ -5,8 +5,8 @@
  */
 
 import { Store } from './core/store.js';
+import { trackLessons } from './domain/track.js';
 import { Route } from './router.js';
-import { initialMenuCollapsed } from './menuMode.js';
 import { initialTheme } from './theme.js';
 
 /** @typedef {import('./domain/lesson.js').Lesson} Lesson */
@@ -14,6 +14,7 @@ import { initialTheme } from './theme.js';
 /** @typedef {import('./domain/progress.js').Progress} Progress */
 /** @typedef {import('./domain/hint.js').Hint} Hint */
 /** @typedef {import('./domain/menu.js').MenuCategory} MenuCategory */
+/** @typedef {import('./domain/menu.js').MenuLesson} MenuLesson */
 /** @typedef {import('./core/api.js').TrackDto} TrackDto */
 
 /**
@@ -32,7 +33,8 @@ import { initialTheme } from './theme.js';
  * @typedef {object} AppState
  * @property {Route} route
  * @property {readonly MenuCategory[]} menu
- * @property {string | null} openCategoryId the expanded menu category
+ * @property {string | null} previewId id of the lesson or category the user points at in the overview
+ * @property {Route | null} lastLesson the lesson page this user had open last in this browser
  * @property {Lesson | null} lesson the lesson whose HTML is in the page
  * @property {string} lessonTitle label key of the lesson title
  * @property {LessonTags | null} lessonTags level and topics of `lesson`
@@ -44,8 +46,7 @@ import { initialTheme } from './theme.js';
  * @property {readonly Hint[]} hints all hints of all lessons
  * @property {HintPanel} hintPanel
  * @property {import('./theme.js').ThemeValue} theme
- * @property {boolean} menuOpen the sidebar on small screens
- * @property {boolean} menuCollapsed the sidebar is a narrow rail on large screens
+ * @property {boolean} overviewOpen the overview is open as a panel over the page
  */
 
 /** @type {HintPanel} */
@@ -57,7 +58,8 @@ export function createAppStore() {
     /** @type {AppState} */ ({
       route: Route.NONE,
       menu: [],
-      openCategoryId: null,
+      previewId: null,
+      lastLesson: null,
       lesson: null,
       lessonTitle: '',
       lessonTags: null,
@@ -69,8 +71,7 @@ export function createAppStore() {
       hints: [],
       hintPanel: HIDDEN_HINTS,
       theme: initialTheme(),
-      menuOpen: false,
-      menuCollapsed: initialMenuCollapsed(),
+      overviewOpen: false,
     })
   );
 }
@@ -96,4 +97,35 @@ export function currentCategory(state) {
   const name = state.route.lessonName;
   if (!name) return undefined;
   return state.menu.find((c) => c.lessons.some((l) => l.route.lessonName === name));
+}
+
+/**
+ * The menu entry of the lesson the route points at.
+ *
+ * @param {AppState} state
+ * @returns {MenuLesson | undefined}
+ */
+export function currentLesson(state) {
+  const name = state.route.lessonName;
+  return name ? currentCategory(state)?.lessons.find((l) => l.route.lessonName === name) : undefined;
+}
+
+/**
+ * The track the user follows, if any.
+ *
+ * @param {AppState} state
+ */
+export function currentTrack(state) {
+  return state.tracks.find((track) => track.id === state.trackId);
+}
+
+/**
+ * The lessons the user works through, in order: those of the track, or every lesson.
+ *
+ * @param {AppState} state
+ * @returns {MenuLesson[]}
+ */
+export function lessonsInScope(state) {
+  const track = currentTrack(state);
+  return track ? trackLessons(track, state.menu) : state.menu.flatMap((category) => category.lessons);
 }

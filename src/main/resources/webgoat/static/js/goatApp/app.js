@@ -8,6 +8,7 @@ import { Api, Endpoint } from './core/api.js';
 import { AppEvent, EventBus } from './core/bus.js';
 import { byId } from './core/dom.js';
 import { loadLabels } from './core/i18n.js';
+import { rememberLastLesson } from './lastLesson.js';
 import { installLessonGlobals } from './lessonGlobals.js';
 import { Route, RouteKind, Router } from './router.js';
 import { createAppStore } from './state.js';
@@ -15,16 +16,17 @@ import { ThemeToggle } from './theme.js';
 import { ServerSync } from './sync.js';
 import { AdminView } from './views/admin.js';
 import { HintsView } from './views/hints.js';
+import { HomeView } from './views/home.js';
 import { LayoutView } from './views/layout.js';
 import { LessonView } from './views/lesson.js';
-import { LocationView } from './views/location.js';
+import { LessonStepsView } from './views/lessonSteps.js';
+import { LessonSwitcherView } from './views/lessonSwitcher.js';
 import { MailboxView } from './views/mailbox.js';
-import { MenuView, OverallProgressView } from './views/menu.js';
 import { ErrorNotificationView } from './views/notifications.js';
+import { OverviewView } from './views/overview.js';
 import { PaginationView } from './views/pagination.js';
 import { PathPickerView } from './views/path.js';
 import { ReportCardView } from './views/report.js';
-import { SearchView } from './views/search.js';
 import { TitleView } from './views/title.js';
 
 export async function startApp() {
@@ -34,6 +36,7 @@ export async function startApp() {
 
   await loadLabels(api);
   installLessonGlobals();
+  rememberLastLesson(store, byId('user-menu').title);
 
   const router = new Router((route) => {
     store.set({ route });
@@ -63,21 +66,23 @@ export async function startApp() {
       bus.emit(AppEvent.LESSON_RESET, { lessonName: name });
     },
   });
-  new MenuView({ store, root: byId('menu-container'), onChooseTrack: (id) => sync.chooseTrack(id) });
-  new OverallProgressView({ store, root: byId('overall-progress') });
-  new LocationView({ store, root: byId('lesson-location') });
+  const overview = new OverviewView({ store, onChooseTrack: (id) => sync.chooseTrack(id), navigate });
+  new LessonSwitcherView({
+    store,
+    overview,
+    elements: { button: byId('lesson-switcher'), panel: byId('lesson-overview-panel'), home: byId('home-lessons') },
+  });
+  new HomeView({ store, root: byId('home-hero') });
+  new LessonStepsView({ store, root: byId('lesson-steps') });
   new TitleView({ store, root: byId('lesson-title-wrapper'), breadcrumb: byId('lesson-breadcrumb') });
   new ThemeToggle({ store, button: byId('theme-toggle') });
   new LayoutView({
     store,
     elements: {
       shell: byId('container'),
-      sidebar: byId('sidebar'),
-      menuToggle: byId('menu-toggle'),
       helpControls: byId('help-controls'),
     },
   });
-  new SearchView({ store, input: /** @type {HTMLInputElement} */ (byId('search')), navigate });
   new ErrorNotificationView({ bus, root: byId('error-notification-container') });
 
   const reportCard = new ReportCardView({ api, root: byId('report-card-page') });
@@ -103,7 +108,8 @@ export async function startApp() {
   sync.watchMailbox(new MailboxView({ button: byId('mailbox-button'), badge: byId('mailbox-count') }));
   sync.listen(Endpoint.EVENTS);
 
-  // Until the user picks a path, the start page is the path picker; a link to a lesson still opens it.
+  // Until the user picks a path, the start page is the path picker, and after that the overview; a
+  // link to a lesson still opens it.
   const pathChosen = await sync.loadTracks();
   router.start(pathChosen ? Route.START : Route.CHOOSE_PATH);
 }

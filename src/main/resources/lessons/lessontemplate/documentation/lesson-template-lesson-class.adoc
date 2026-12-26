@@ -19,3 +19,12 @@ public class LessonTemplate extends Lesson {
 ----
 
 Add the new lesson to a new package under `org.owasp.webgoat.lessons`.
+
+The title is a label from the `WebGoatLabels.properties` of the lesson. Put a description of one or two sentences next to it, which the lesson overview shows. Its key ends with the name of the lesson class:
+
+[source]
+----
+lesson-template.title=Writing new lesson
+lesson.description.LessonTemplate=Build your own WebGoat lesson.
+----
+

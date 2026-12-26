@@ -8,12 +8,12 @@
     <title>WebGoat</title>
 
     <!-- Sets data-bs-theme from the saved choice before the first paint. -->
-    <script th:src="@{/js/theme-init.js}"></script>
+    <script th:src="@{/js/theme-init.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
 
     <link rel="shortcut icon" th:href="@{/css/img/favicon.ico}" type="image/x-icon"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
     <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/font/bootstrap-icons.min.css}"/>
-    <link rel="stylesheet" th:href="@{/css/theme.css}"/>
+    <link rel="stylesheet" th:href="@{/css/theme.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <link rel="stylesheet" th:href="@{/css/lesson.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
     <link rel="stylesheet" th:href="@{/css/coderay.css}"/>
 
@@ -39,32 +39,18 @@
 <body>
 
 <div class="wg-shell" id="container">
-    <aside class="wg-sidebar" id="sidebar" aria-label="Lessons">
-        <div class="wg-sidebar-head">
-            <a th:href="@{/welcome.mvc}" class="wg-brand">
+    <div class="wg-main">
+        <header class="wg-topbar" id="header">
+            <a href="#overview" class="wg-brand" id="home-link" th:title="#{overview.all}">
                 <span class="wg-logo" aria-hidden="true"><img th:src="@{/css/img/logo.svg}" alt="" width="26" height="27"/></span>
                 <span>WebGoat</span>
             </a>
-            <span class="wg-overall-progress" id="overall-progress" th:title="#{menu.progress}" hidden="hidden"></span>
-        </div>
-        <nav id="menu-container" aria-label="Lesson menu"></nav>
-    </aside>
-
-    <div class="wg-main">
-        <header class="wg-topbar" id="header">
-            <div class="wg-topbar-start">
-                <button type="button" class="wg-icon-button wg-menu-toggle" id="menu-toggle"
-                        aria-controls="sidebar" aria-expanded="false" aria-label="Lesson menu"
-                        title="Lesson menu ([)" aria-keyshortcuts="[">
-                    <i class="bi bi-list" aria-hidden="true"></i>
-                </button>
-                <div class="wg-location" id="lesson-location"></div>
-            </div>
-            <label class="wg-search" role="search">
-                <i class="bi bi-search" aria-hidden="true"></i>
-                <span class="visually-hidden" th:text="#{searchmenu}">Search lesson</span>
-                <input type="search" id="search" name="search" autocomplete="off" th:placeholder="#{searchmenu}"/>
-            </label>
+            <button type="button" class="wg-switcher" id="lesson-switcher" aria-controls="lesson-overview-panel"
+                    aria-expanded="false" hidden="hidden">
+                <span class="wg-switcher-title" th:text="#{overview.all}">All lessons</span>
+            </button>
+            <!-- Holds the lesson overview on every page but the home page (views/lessonSwitcher.js). -->
+            <section class="wg-overview-panel" id="lesson-overview-panel" th:aria-label="#{overview.all}" hidden="hidden"></section>
             <nav class="wg-actions" aria-label="Actions">
                 <a th:href="@{/WebWolf}" target="_blank" rel="noopener" class="wg-icon-button" id="webwolf-button"
                    title="WebWolf" aria-label="WebWolf">
@@ -107,15 +93,15 @@
                         </span></li>
                         <li><hr class="dropdown-divider"/></li>
                         <li><h6 class="dropdown-header">Language</h6></li>
-                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=en#lesson/WebGoatIntroduction.lesson}">
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=en#overview}">
                             <img th:src="@{/css/img/enlang.svg}" alt="" height="14"/> English</a></li>
-                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=de#lesson/WebGoatIntroduction.lesson}">
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=de#overview}">
                             <img th:src="@{/css/img/delang.svg}" alt="" height="14"/> Deutsch</a></li>
-                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=fr#lesson/WebGoatIntroduction.lesson}">
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=fr#overview}">
                             <img th:src="@{/css/img/frlang.svg}" alt="" height="14"/> Français</a></li>
-                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=nl#lesson/WebGoatIntroduction.lesson}">
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=nl#overview}">
                             <img th:src="@{/css/img/nllang.svg}" alt="" height="14"/> Nederlands</a></li>
-                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=es#lesson/WebGoatIntroduction.lesson}">
+                        <li><a class="dropdown-item" th:href="@{/start.mvc?lang=es#overview}">
                             <img th:src="@{/css/img/eslang.svg}" alt="" height="14"/> Español</a></li>
                         <li><hr class="dropdown-divider"/></li>
                         <li><button type="button" class="dropdown-item" data-bs-toggle="modal"
@@ -174,6 +160,11 @@
                 </article>
 
                 <nav class="wg-pager" id="lesson-pager" aria-label="Previous and next page"></nav>
+                <nav class="wg-lesson-steps" id="lesson-steps" aria-label="Previous and next lesson"></nav>
+            </section>
+            <section id="overview-page" class="pages" style="display: none;">
+                <div class="wg-home" id="home-hero"></div>
+                <div id="home-lessons"></div>
             </section>
             <section id="report-card-page" class="pages" style="display: none;"></section>
             <section id="admin-panel-page" class="pages" style="display: none;"></section>

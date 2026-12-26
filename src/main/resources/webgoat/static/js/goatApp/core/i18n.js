@@ -22,7 +22,18 @@ export async function loadLabels(api) {
  * Translate a label key; unknown keys come back unchanged.
  *
  * @param {string} key
+ * @param {Record<string, string | number>} [params] values for the `%{name}` parts of the label
  */
-export function t(key) {
-  return polyglot ? polyglot.t(key) : key;
+export function t(key, params) {
+  return polyglot ? polyglot.t(key, params) : key;
+}
+
+/**
+ * Translate a label that may be missing, such as the description of a lesson.
+ *
+ * @param {string} key
+ * @param {string} [fallback]
+ */
+export function tOptional(key, fallback = '') {
+  return polyglot?.has(key) ? polyglot.t(key) : fallback;
 }

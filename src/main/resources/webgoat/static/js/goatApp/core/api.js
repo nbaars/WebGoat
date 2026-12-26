@@ -20,6 +20,10 @@ import { AppEvent } from './bus.js';
  * @property {'CATEGORY' | 'LESSON'} type
  * @property {MenuItemDto[]} children
  * @property {boolean} complete
+ * @property {number} assignments number of assignments of a lesson
+ * @property {number} assignmentsSolved
+ * @property {string | null} level label key of a lesson's level
+ * @property {string[]} topics label keys of a lesson's topics
  * @property {string | null} link
  * @property {number} ranking
  *
