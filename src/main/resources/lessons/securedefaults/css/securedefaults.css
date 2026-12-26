@@ -1,0 +1,46 @@
+.sd-code {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.875rem;
+}
+
+.sd-actions {
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.sd-order {
+    margin-bottom: 0.5rem;
+}
+
+.listingblock.sd-prompt {
+    position: relative;
+}
+
+.listingblock.sd-prompt .sd-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+}
+
+label.sd-choice {
+    display: block;
+    margin: 0.5rem 0;
+}
+
+label.sd-choice pre {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.sd-results code {
+    overflow-wrap: anywhere;
+}
+
+.sd-results tr.sd-wrong td {
+    background: rgba(220, 53, 69, 0.12);
+}
+
+.sd-results tr.sd-ok td {
+    background: rgba(25, 135, 84, 0.08);
+}

@@ -1,0 +1,29 @@
+== Case 3: Spring Security filter chains
+
+Add `spring-boot-starter-security` and every request needs a login: Spring Boot registers a default
+`SecurityFilterChain` with `anyRequest().authenticated()`, a login form and HTTP Basic
+(https://github.com/spring-projects/spring-boot/blob/cdbfc33cddc8d1809f6b8c343ce824c30aa5cb10/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration.java#L62-L75[ServletWebSecurityAutoConfiguration]).
+
+That default is conditional on `@ConditionalOnMissingBean(SecurityFilterChain.class)`
+(https://github.com/spring-projects/spring-boot/blob/cdbfc33cddc8d1809f6b8c343ce824c30aa5cb10/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/web/servlet/DefaultServletWebSecurityCondition.java#L21-L36[DefaultServletWebSecurityCondition]).
+Declare *any* chain, even one that is only meant for your API, and the default is gone:
+
+[source,java]
+----
+@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+    return http.securityMatcher("/api/**")
+               .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+               .httpBasic(withDefaults())
+               .build();
+}
+----
+
+Measured on Spring Boot 4.2: without this bean, `GET /other` answers `401`. With it, `/api/x` still
+answers `401`, but `GET /other` answers *`200`*. No chain matches `/other`, so Spring Security does
+not look at that request at all. Your bean did not add security to `+/api/**+`; it removed it from
+everything else.
+
+TIP: A chain without `securityMatcher` matches every request. If you need chains for parts of the
+application, end with one such catch-all chain that denies or authenticates, so nothing falls
+through.

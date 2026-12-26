@@ -1,0 +1,33 @@
+== Mitigations
+
+=== XML (Jackson)
+
+* Use `new XmlMapper()` or `XmlMapper.builder()`. Both harden the input factory they create.
+* If you must pass a factory, pass a defensive one: `StaxUtils.createDefensiveInputFactory()` from
+  Spring, or set `XMLInputFactory.SUPPORT_DTD` and `IS_SUPPORTING_EXTERNAL_ENTITIES` to `false`
+  yourself, *in the same place where you create the factory*. Hardening in a helper far away is
+  the first thing a later refactoring removes.
+* Want to change how Spring's mapper behaves? Customize the one Spring builds (Boot's builder
+  customizers) instead of declaring a replacement.
+
+=== YAML (SnakeYAML)
+
+* Keep the default `TagInspector`. If you really need tags, allow-list your own classes only.
+* Bind into a concrete type, `new Constructor(PipelineConfig.class, options)`, not into `Object` or
+  `Map`. Or use `SafeConstructor` when you need plain maps and lists.
+* Don't raise `maxAliasesForCollections` or `codePointLimit` (3 MB by default) to make a document
+  fit. Find out why it is that large.
+* Remember that the alias limit protects the parser, not code that walks the result. It counts
+  aliases, not what they expand to: measured on SnakeYAML 2.7, a 400-byte document of 17 levels of
+  three-element lists has 48 aliases, *loads with the default options*, and stands for 129 million
+  strings. Code that walks or serializes what users upload needs its own bound, or a format without
+  aliases.
+
+=== Spring Security
+
+* Know that your first `SecurityFilterChain` bean removes Boot's default for *every* path.
+* End with a catch-all chain (no `securityMatcher`) that authenticates or denies.
+* Put the most specific matcher first and give every chain an explicit `@Order`, or use one chain
+  with ordered `requestMatchers`.
+* Test the security property, not the configuration: a test that calls `/api/admin/users` without
+  the admin role and expects `403` catches all of the mistakes in this lesson.

@@ -1,0 +1,7 @@
+== Assignment: which mappers keep the secure default?
+
+The team wants to change their mapper, and these five definitions are in the discussion. Select
+*all* definitions that keep external entities switched off.
+
+WebGoat runs the attack from the previous assignment against every definition you select, so the
+result comes from Jackson itself and not from a list of answers.

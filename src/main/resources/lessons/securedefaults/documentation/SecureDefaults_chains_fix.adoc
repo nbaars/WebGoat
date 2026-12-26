@@ -1,0 +1,40 @@
+== Fix the order
+
+The most specific matcher has to come first: give it the lower `@Order`. That fixes the admin API,
+but not `/account/orders`. No chain matches that path, so it is still open to everyone. For that you
+need a third chain, without a `securityMatcher`:
+
+[source,java]
+----
+@Bean
+SecurityFilterChain everythingElse(HttpSecurity http) throws Exception {
+    return http.authorizeHttpRequests(a -> a.anyRequest().authenticated())
+               .build();
+}
+----
+
+=== Assignment
+
+Choose the `@Order` of the beans below, and add the third chain. The lesson then sends five requests
+through your chains. The products must stay public, the admin user list is for admins only, and
+`/account/orders` needs a login.
+
+=== Without `@Order`
+
+What if you leave `@Order` out, or give both beans the same value? Then Spring keeps the order in
+which the beans were registered. Measured on Spring Boot 4.2:
+
+* in one `@Configuration` class, that is the order of the `@Bean` methods in the file;
+* split over two classes, it follows the order in which component scanning finds the classes: with
+  `AaaApiConfig` and `ZzzAdminConfig` the admin API was public, after swapping the names it was not.
+
+Renaming a class should not change your security. Order chains explicitly, or use one chain whose
+`authorizeHttpRequests` lists the rules from specific to general:
+
+[source,java]
+----
+http.authorizeHttpRequests(a -> a
+        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+        .requestMatchers("/api/**").permitAll()
+        .anyRequest().authenticated());
+----
