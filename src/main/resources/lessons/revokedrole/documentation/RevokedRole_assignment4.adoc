@@ -1,0 +1,8 @@
+== Write the contract test
+
+The service is fixed today. A test keeps it that way when somebody adds a cache next year.
+
+Put the test together below. WebGoat runs it against six builds of the token service: the correct one and
+five broken ones. A good test is green on the correct build and red on *all five* others.
+
+NOTE: WebGoat does not compile or run the Java code that you see. It carries out the same steps itself.

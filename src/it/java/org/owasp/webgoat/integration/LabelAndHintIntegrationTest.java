@@ -132,6 +132,7 @@ public class LabelAndHintIntegrationTest extends IntegrationTest {
             "FileIdentity",
             "McpConfigTrust",
             "AudienceConfusion",
+            "RevokedRole",
             "GreenBuildOpenDoor",
             "SqlInjection",
             "SqlInjectionMitigations",

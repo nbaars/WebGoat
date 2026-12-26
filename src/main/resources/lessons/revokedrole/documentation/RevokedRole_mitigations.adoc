@@ -1,0 +1,55 @@
+== Take it to your own token service
+
+=== The rule
+
+Read the rights from the source each time you issue a token. Never copy them from an old token or from
+a session.
+
+[source,java]
+----
+Tokens refresh(String refreshToken) {
+  var session = sessions.requireActive(refreshToken);
+  var roles = directory.rolesOf(session.user()); // not session.roles(), not oldToken.roles()
+  return issue(session, roles);
+}
+----
+
+=== The test
+
+[source,java]
+----
+@ParameterizedTest
+@EnumSource(Route.class) // LOGIN, REFRESH: add every place that issues a token
+void newTokenDoesNotCarryARevokedRole(Route route) {
+  var before = tokens.login("sam");
+  directory.revoke("sam", "refund-approver");
+  var after = route.newToken("sam", before);
+
+  assertThat(rolesIn(after)).doesNotContain("refund-approver");
+  assertThat(refunds.approve(after)).isEqualTo(FORBIDDEN);
+
+  var olga = route.newToken("olga", tokens.login("olga"));
+  assertThat(refunds.approve(olga)).isEqualTo(OK);
+}
+----
+
+Your service can also refuse the refresh after a revocation. That is safe too. Let the test expect that
+refusal, instead of a token without the role.
+
+=== Checklist
+
+* List every place that issues a token. Give all of them the same source for rights.
+* List every way in which somebody can lose a right, and test at least one that is not "an admin removes
+  the role".
+* Keep access tokens short-lived. That limits the tokens you already issued.
+* Is five minutes too long, for example for payments? Then let that API check the directory, or a list of
+  revoked sessions, on each request.
+* A cache in front of the directory is another copy. Give it a short lifetime.
+
+=== It happens in real software
+
+Apache Syncope manages identities and roles for other systems. In versions 4.0.0 to 4.0.9 and 4.1.0 to
+4.1.4, users could keep revoked roles through a new login or a refresh
+(https://www.cve.org/CVERecord?id=CVE-2026-136896[CVE-2026-136896]). The roles were not even in the
+token. The server kept them in a record next to it, so a test that only decodes the token would not have
+found the problem.

@@ -1,0 +1,8 @@
+== Refresh is fixed
+
+PetBuddy repaired the refresh. It now reads your roles from the user directory each time, and the old
+role is gone after one refresh. "And if anybody still has the wrong rights," the team says, "they can
+just log in again."
+
+You are Sam again, in a fresh back office. The admin revokes your role. Get a new token that still has
+`refund-approver` and approve a refund with it.

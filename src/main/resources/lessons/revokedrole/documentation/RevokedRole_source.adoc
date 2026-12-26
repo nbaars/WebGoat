@@ -1,0 +1,30 @@
+== Where rights should come from
+
+Every token was genuine, and each one belonged to the right user. The rights in it were a copy, and the
+service made each new copy from the previous one.
+
+image::images/revoked-role-chain.svg[Each refresh copies the revoked role into the next token,align=center]
+
+=== A short lifetime limits one token, not a chain of them
+
+Five minutes is a promise about a single token. If every refresh copies the old roles, Sam keeps
+`refund-approver` for as long as Sam keeps refreshing. The lifetime only helps when the next token is
+made from *current* data.
+
+=== Every place that issues a token needs the same rule
+
+Refresh is not the only place. Think of a login while a session is still open, single sign-on, an
+"act on behalf of" feature, or a token exchange between services. One place that reuses old rights is
+enough.
+
+=== Clean up when a role changes, or look it up when you need it?
+
+There are two ways to keep the copy correct:
+
+* *Clean up when something changes.* End the sessions of a user when an admin removes a role. You have
+  to find every way in which somebody can lose a right: a role is removed, a team changes, a team loses
+  a role, a delegation ends. Miss one and the old rights stay.
+* *Look it up when you issue.* Read the roles from the directory for every new token. It does not matter
+  how the role was lost.
+
+Looking it up is the safer base. You can add the clean-up to make a revocation take effect sooner.

@@ -1,0 +1,52 @@
+.rr-lab label,
+.rr-form label,
+.rr-claims-title {
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 600;
+}
+
+.rr-lab .rr-access,
+.rr-lab .rr-refresh {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8rem;
+}
+
+.rr-lab .rr-access {
+  word-break: break-all;
+}
+
+.rr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.rr-lab .rr-message {
+  min-height: 1.5rem;
+  margin: 0;
+}
+
+.rr-lab .rr-role {
+  margin-right: 0.25rem;
+}
+
+.rr-lab .rr-claims th {
+  width: 10rem;
+  font-weight: 400;
+}
+
+.rr-form .rr-code {
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+}
+
+.adoc-content img[src$='revoked-role-chain.svg'] {
+  width: 100%;
+  max-width: 760px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 8px;
+}

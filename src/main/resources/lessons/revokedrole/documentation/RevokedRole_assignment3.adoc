@@ -1,0 +1,7 @@
+== Fix the token service
+
+Choose the settings for PetBuddy's token service. WebGoat builds a service with your settings and runs
+Sam, Tina and Olga through it. Sam loses the role because an admin removes it. Tina loses it because
+she moves to another team. Olga keeps it.
+
+An old token may work for at most five minutes after a revocation.

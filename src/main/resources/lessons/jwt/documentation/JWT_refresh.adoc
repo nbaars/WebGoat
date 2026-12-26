@@ -60,6 +60,9 @@ be able to get a new access token for a different user with the refresh token of
 Also a good thing to check for is the ip address or geolocation of the user. If you need to give out a new token check
 whether the location is still the same if not revoke all the tokens and let the user authenticate again.
 
+Read the roles of the user again each time you give out a new token. The lesson
+link:start.mvc#lesson/RevokedRole.lesson[The role that wouldn't leave] shows what happens if you do not.
+
 === Need for refresh tokens
 
 Does it make sense to use a refresh token in a modern single page application (SPA)? As we have seen in the section
