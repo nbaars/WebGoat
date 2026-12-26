@@ -14,6 +14,7 @@ import org.owasp.webgoat.container.lessons.Lesson;
 import org.owasp.webgoat.container.lessons.LessonMenuItem;
 import org.owasp.webgoat.container.lessons.LessonMenuItemType;
 import org.owasp.webgoat.container.lessons.LessonName;
+import org.owasp.webgoat.container.lessons.Topic;
 import org.owasp.webgoat.container.session.Course;
 import org.owasp.webgoat.container.users.LessonProgress;
 import org.owasp.webgoat.container.users.UserProgress;
@@ -38,7 +39,7 @@ public class LessonMenuService {
   private List<String> excludeLessons;
 
   /**
-   * Returns the lesson menu which is used to build the left nav
+   * Returns the lessons per category with the progress of the user, for the lesson overview
    *
    * @return a {@link java.util.List} object.
    */
@@ -78,6 +79,10 @@ public class LessonMenuService {
         LessonProgress lessonTracker = userTracker.getLessonProgress(lesson);
         boolean lessonSolved = lessonTracker.isLessonSolved();
         lessonItem.setComplete(lessonSolved);
+        lessonItem.setAssignments(lessonTracker.numberOfAssignments());
+        lessonItem.setAssignmentsSolved((int) lessonTracker.numberOfSolvedAssignments());
+        lessonItem.setLevel(lesson.getLevel() == null ? null : lesson.getLevel().getLabel());
+        lessonItem.setTopics(lesson.getTopics().stream().map(Topic::getLabel).toList());
         categoryItem.addChild(lessonItem);
       }
       categoryItem.getChildren().sort(Comparator.comparingInt(LessonMenuItem::getRanking));

@@ -7,10 +7,12 @@ package org.owasp.webgoat.container.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
+import java.util.ArrayList;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.owasp.webgoat.container.plugins.LessonTest;
+import org.owasp.webgoat.container.session.Course;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
 class LabelServiceTest extends LessonTest {
 
   @Autowired private Environment environment;
+  @Autowired private Course course;
 
   @SuppressWarnings("unchecked")
   private Map<String, String> labels() throws Exception {
@@ -43,6 +46,20 @@ class LabelServiceTest extends LessonTest {
     // The user of @WithWebGoatUser.
     assertThat(labels.get("xxe.blind.hints.5"))
         .contains(environment.getProperty("webwolf.url") + "/files/test/test.dtd");
+  }
+
+  @Test
+  @DisplayName("every lesson and category has a description for the overview")
+  void lessonsHaveADescription() throws Exception {
+    var keys = new ArrayList<String>();
+    for (var lesson : course.getLessons()) {
+      keys.add("lesson.description." + lesson.getId());
+    }
+    for (var category : course.getCategories()) {
+      keys.add(category.getName() + ".description");
+    }
+
+    assertThat(labels()).containsKeys(keys.toArray(String[]::new));
   }
 
   @Test

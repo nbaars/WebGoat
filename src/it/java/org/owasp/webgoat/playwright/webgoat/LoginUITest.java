@@ -28,9 +28,9 @@ class LoginUITest extends PlaywrightTest {
     var loginPage = new WebGoatLoginPage(page);
     loginPage.open();
     loginPage.login(Authentication.getTweety().name(), Authentication.getTweety().password());
-    // The shell puts the first lesson in the address when it starts. In WebKit that change cancels
+    // The shell puts the start page in the address when it starts. In WebKit that change cancels
     // a logout that was already under way, so log out after it.
-    assertThat(page).hasURL(Pattern.compile("#lesson/"));
+    assertThat(page).hasURL(Pattern.compile("#overview$"));
 
     // logout
     page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("User menu")).click();
@@ -57,14 +57,14 @@ class LoginUITest extends PlaywrightTest {
 
   @ParameterizedTest
   @ValueSource(strings = {"login", "start.mvc", "start.mvc#unknown"})
-  @DisplayName("without a requested page the first lesson opens after login")
-  void loginOpensFirstLesson(String path, Browser browser) {
+  @DisplayName("without a requested page the lesson overview opens after login")
+  void loginOpensOverview(String path, Browser browser) {
     var page = openLoggedOut(browser, path);
     new WebGoatLoginPage(page)
         .login(Authentication.getTweety().name(), Authentication.getTweety().password());
 
-    assertThat(new ShellPage(page).getLessonTitle()).hasText("WebGoat");
-    assertThat(page).hasURL(Pattern.compile("#lesson/WebGoatIntroduction\\.lesson$"));
+    assertThat(page).hasURL(Pattern.compile("#overview$"));
+    assertThat(new ShellPage(page).menuLesson("HTTP Basics")).isVisible();
   }
 
   @Test
@@ -75,7 +75,7 @@ class LoginUITest extends PlaywrightTest {
     new WebGoatLoginPage(page)
         .login(Authentication.getTweety().name(), Authentication.getTweety().password());
 
-    assertThat(new ShellPage(page).getLessonTitle()).hasText("WebGoat");
+    assertThat(new ShellPage(page).menuLesson("HTTP Basics")).isVisible();
     assertThat(page.evaluate("() => window.afterLogin === undefined")).isEqualTo(true);
   }
 
