@@ -49,13 +49,13 @@ class ShellUITest extends PlaywrightTest {
   class Navigation {
 
     @Test
-    @DisplayName("choosing a lesson in the menu opens its first page")
+    @DisplayName("choosing a lesson in the overview opens its first page")
     void openLessonFromMenu(Browser browser) {
       var shell = new ShellPage(Authentication.sylvester(browser));
       shell.openHash("lesson/WebGoatIntroduction.lesson");
       assertThat(shell.getLessonTitle()).hasText("WebGoat");
 
-      shell.openCategory("General");
+      shell.openOverview();
       shell.menuLesson("HTTP Basics").click();
 
       assertThat(shell.getLessonTitle()).hasText("HTTP Basics");
@@ -182,6 +182,7 @@ class ShellUITest extends PlaywrightTest {
       var shell = new ShellPage(Authentication.newUser(browser));
       shell.open(HTTP_BASICS);
 
+      shell.openOverview();
       assertThat(shell.pathSwitcher()).containsText("Every lesson");
       assertThat(shell.menuCategory("General")).isVisible();
     }
@@ -192,30 +193,34 @@ class ShellUITest extends PlaywrightTest {
       var shell = new ShellPage(Authentication.newUser(browser));
       shell.open(HTTP_BASICS);
 
+      shell.openOverview();
       shell.choosePath("New to web security");
 
       assertThat(shell.pathSwitcher()).containsText("New to web security");
       assertThat(shell.pathLessons().first()).hasText("WebGoat");
       assertThat(shell.pathLessons()).hasCount(9);
       assertThat(shell.menuCategory("General")).hasCount(0);
-      assertThat(shell.getPage().locator("#path-HttpBasics")).hasAttribute("aria-current", "page");
+      assertThat(shell.menuLesson("HTTP Basics")).hasAttribute("aria-current", "page");
 
       shell.getPage().reload();
+      shell.openOverview();
 
       assertThat(shell.pathSwitcher()).containsText("New to web security");
       assertThat(shell.pathLessons()).hasCount(9);
     }
 
     @Test
-    @DisplayName("a lesson of the path opens from the menu, and 'Every lesson' in the switcher brings the categories back")
+    @DisplayName("a lesson of the path opens from the overview, and 'Every lesson' in the switcher brings the categories back")
     void openLessonAndGoBack(Browser browser) {
       var shell = new ShellPage(Authentication.newUser(browser));
       shell.open(HTTP_BASICS);
+      shell.openOverview();
       shell.choosePath("Show me the AI attacks");
 
-      shell.getPage().locator("#path-PromptInjection").click();
+      shell.menuLesson("Indirect Prompt Injection (MCP)").click();
 
       assertThat(shell.getPage()).hasURL(Pattern.compile("#lesson/PromptInjection\\.lesson$"));
+      shell.openOverview();
       shell.choosePath("Every lesson");
       assertThat(shell.pathSwitcher()).containsText("Every lesson");
       assertThat(shell.menuCategory("General")).isVisible();
@@ -234,14 +239,15 @@ class ShellUITest extends PlaywrightTest {
     }
 
     @Test
-    @DisplayName("a new user lands on the path picker, without the menu")
+    @DisplayName("a new user lands on the path picker, without the overview")
     void newUserSeesPicker(Browser browser) {
       var shell = startPage(browser);
 
       assertThat(shell.getPage()).hasURL(Pattern.compile("#choosePath$"));
       assertThat(shell.getPage().locator("#choose-path-title"))
           .hasText("Where do you want to start?");
-      assertThat(shell.getPage().locator("#sidebar")).isHidden();
+      assertThat(shell.switcher()).isHidden();
+      assertThat(shell.getMenu()).isHidden();
       assertThat(shell.getPage().locator("#pick-first-steps"))
           .hasAttribute("aria-pressed", "true");
       assertThat(shell.getPage().locator(".wg-pick")).hasCount(4);
@@ -261,13 +267,13 @@ class ShellUITest extends PlaywrightTest {
       shell.getPage().locator("#choose-path-start").click();
 
       assertThat(shell.getPage()).hasURL(Pattern.compile("#lesson/SqlInjection\\.lesson$"));
-      assertThat(shell.getPage().locator("#sidebar")).isVisible();
+      shell.openOverview();
       assertThat(shell.pathSwitcher()).containsText("I build web apps");
 
       org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(
           shell.getPage(), webGoatUrl("start.mvc"));
-      assertThat(shell.getPage())
-          .hasURL(Pattern.compile("#lesson/WebGoatIntroduction\\.lesson$"));
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#overview$"));
+      assertThat(shell.pathLessons()).hasCount(12);
     }
 
     @Test
@@ -277,7 +283,7 @@ class ShellUITest extends PlaywrightTest {
 
       shell.getPage().locator("#choose-path-skip").click();
 
-      assertThat(shell.getLessonTitle()).hasText("WebGoat");
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#overview$"));
       assertThat(shell.pathSwitcher()).containsText("Every lesson");
       assertThat(shell.menuCategory("General")).isVisible();
     }
@@ -317,6 +323,7 @@ class ShellUITest extends PlaywrightTest {
       shell.getPage().locator("#choose-path-start").click();
 
       assertThat(shell.getPage()).hasURL(Pattern.compile("#lesson/SqlInjection\\.lesson$"));
+      shell.openOverview();
       assertThat(shell.pathSwitcher()).containsText("Team workshop");
       assertThat(shell.pathLessons()).hasText(new String[] {"SQL Injection (intro)", "Indirect Prompt Injection (MCP)"});
     }
@@ -338,6 +345,7 @@ class ShellUITest extends PlaywrightTest {
     void reopenFromMenu(Browser browser) {
       var shell = new ShellPage(Authentication.newUser(browser));
       shell.open(HTTP_BASICS);
+      shell.openOverview();
       shell.choosePath("Show me the AI attacks");
 
       shell.pathSwitcher().click();
@@ -348,146 +356,301 @@ class ShellUITest extends PlaywrightTest {
   }
 
   @Nested
-  @DisplayName("Narrow menu")
-  class NarrowMenu {
+  @DisplayName("Lesson overview")
+  class LessonOverview {
 
-    private static final String LESSON = "Missing Function Level Access Control";
+    private static final RequestOptions ANSWER =
+        RequestOptions.create().setForm(FormData.create().set("person", "goat"));
 
-    private ShellPage openLesson(Browser browser) {
-      var shell = new ShellPage(Authentication.tweety(browser));
-      shell.openHash("lesson/MissingFunctionAC.lesson");
-      assertThat(shell.getLessonTitle()).hasText(LESSON);
+    private ShellPage newUser(Browser browser) {
+      var shell = new ShellPage(Authentication.newUser(browser));
+      shell.openHome();
       return shell;
     }
 
-    private static int width(Locator element) {
-      return ((Number) element.evaluate("e => Math.round(e.getBoundingClientRect().width)")).intValue();
-    }
-
-    @Test
-    @DisplayName("the menu button narrows the menu to a rail, shows where you are and remembers it")
-    void collapseAndExpand(Browser browser) {
-      var shell = openLesson(browser);
-      var page = shell.getPage();
-      var toggle = page.locator("#menu-toggle");
-      var location = page.locator("#lesson-location");
-      assertThat(toggle).hasAttribute("aria-expanded", "true");
-      assertThat(location).isHidden();
-      int lessonWidth = width(page.locator(".wg-main"));
-
-      toggle.click();
-
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
-      assertThat(width(page.locator("#sidebar"))).isEqualTo(72);
-      assertThat(width(page.locator(".wg-main"))).isEqualTo(lessonWidth + 208);
-      assertThat(shell.menuCategory("(A1) Broken Access Control").locator(".wg-nav-short")).hasText("A1");
-      assertThat(shell.menuLesson(LESSON)).isHidden();
-      assertThat(location)
-          .hasText(Pattern.compile("^A1\\s*Broken Access Control.*0 of \\d+ lessons solved.*page 1 of 4$"));
-      assertThat(page.locator("#lesson-breadcrumb")).isHidden();
-
-      page.reload();
-      assertThat(shell.getLessonTitle()).hasText(LESSON);
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
-      assertThat(location).isVisible();
-
-      toggle.click();
-      assertThat(toggle).hasAttribute("aria-expanded", "true");
-      assertThat(width(page.locator("#sidebar"))).isEqualTo(280);
-      assertThat(location).isHidden();
-      assertThat(shell.menuLesson(LESSON)).isVisible();
-    }
-
-    @Test
-    @DisplayName("hovering or focusing a category in the rail shows its lessons, which can be opened")
-    void flyout(Browser browser) {
-      var shell = openLesson(browser);
-      var page = shell.getPage();
-      page.locator("#menu-toggle").click();
-
-      shell.menuCategory("(A4) Cryptographic Failures").hover();
-      assertThat(shell.menuLesson("Cryptographic Basics")).isVisible();
-      shell.menuLesson("Cryptographic Basics").click();
-      assertThat(shell.getLessonTitle()).hasText("Cryptographic Basics");
-      assertThat(page.locator("#lesson-location")).containsText("Cryptographic Failures");
-
-      // The lessons cover the page below them, such as the page bar next to General.
-      shell.menuCategory("General").hover();
-      var general = shell.getMenu().locator(".wg-nav-item:has([aria-label^='General']) .wg-nav-lessons");
-      assertThat(general).isVisible();
+    /** One of the 4 assignments of HTTP Basics is solved, and all of Insecure Login. */
+    private static void solveSome(Page page) {
+      assertThat(page.request().post(webGoatUrl("HttpBasics/attack1"), ANSWER)).isOK();
+      var login = FormData.create().set("username", "CaptainJack").set("password", "BlackPearl");
       assertThat(
-              general.evaluate(
-                  """
-                  list => {
-                    const r = list.getBoundingClientRect();
-                    const covered = [];
-                    for (let x = r.left + 4; x < r.right - 4; x += 8) {
-                      for (let y = r.top + 4; y < r.bottom - 4; y += 8) {
-                        const hit = document.elementFromPoint(x, y);
-                        if (!list.contains(hit)) covered.push(hit?.outerHTML.slice(0, 60));
-                      }
-                    }
-                    return covered;
-                  }
-                  """))
-          .asList()
-          .isEmpty();
+              page.request()
+                  .post(webGoatUrl("InsecureLogin/task"), RequestOptions.create().setForm(login)))
+          .isOK();
+    }
 
-      // A category at the bottom opens its lessons above, inside the window.
-      page.setViewportSize(1280, 620);
-      var last = shell.getMenu().locator(".wg-nav-category").last();
-      last.scrollIntoViewIfNeeded();
-      last.hover();
-      var lessons = shell.getMenu().locator(".wg-nav-item").last().locator(".wg-nav-lessons");
-      assertThat(lessons).isVisible();
-      var bottom = ((Number) lessons.evaluate("e => e.getBoundingClientRect().bottom")).doubleValue();
-      assertThat(bottom).isLessThanOrEqualTo(620);
-      assertThat(lessons.getByRole(AriaRole.LINK).last()).isInViewport();
+    @Test
+    @DisplayName("the overview shows the progress on lessons and categories, also of answers from elsewhere")
+    void progress(Browser browser) {
+      var shell = newUser(browser);
+      var page = shell.getPage();
+      assertThat(shell.menuCategory("(A7) Authentication Failures, 0 / 9")).isVisible();
 
-      page.mouse().move(900, 500);
-      assertThat(shell.menuLesson("SQL Injection (intro)")).isHidden();
-      shell.menuCategory("(A5) Injection").focus();
+      solveSome(page);
+
+      assertThat(shell.menuCategory("(A7) Authentication Failures, 1 / 9")).isVisible();
+      assertThat(shell.menuEntry("Insecure Login").locator(".lesson-complete")).isVisible();
+      assertThat(shell.menuEntry("HTTP Basics").locator(".wg-overview-busy")).hasText("1/4");
+      assertThat(shell.menuEntry("JWT tokens").locator(".lesson-complete, .wg-overview-busy"))
+          .hasCount(0);
+      assertThat(page.locator("#overall-progress")).hasText(Pattern.compile("^1 / \\d+$"));
+      assertThat(page.locator("#overall-assignments")).hasText(Pattern.compile("^2 / \\d+$"));
+    }
+
+    @Test
+    @DisplayName("the filters show the lessons in progress, solved or not started")
+    void filters(Browser browser) {
+      var shell = newUser(browser);
+      solveSome(shell.getPage());
+      var busy = shell.getPage().locator("#filter-busy");
+      assertThat(busy).hasText("In progress 1");
+
+      busy.click();
+      assertThat(shell.shownLessons()).hasText(new String[] {"HTTP Basics"});
+      assertThat(shell.menuCategory("General")).isVisible();
+      assertThat(shell.menuCategory("(A7) Authentication Failures")).hasCount(0);
+
+      shell.getPage().locator("#filter-solved").click();
+      assertThat(shell.shownLessons()).hasText(new String[] {"Insecure Login"});
+
+      shell.search().fill("sql");
+      assertThat(shell.shownLessons()).hasCount(0);
+      assertThat(shell.getMenu()).containsText("No lessons here. Try another search or filter.");
+
+      shell.getPage().locator("#filter-new").click();
       assertThat(shell.menuLesson("SQL Injection (intro)")).isVisible();
+      assertThat(shell.menuLesson("Insecure Login")).hasCount(0);
     }
 
     @Test
-    @DisplayName("the [ key switches the menu, but not while typing")
+    @DisplayName("pointing at a lesson or category describes it in the bar, which then goes back")
+    void describesLesson(Browser browser) {
+      var shell = newUser(browser);
+      var bar = shell.getPage().locator("#home-hero");
+      assertThat(bar).containsText("Up next");
+      assertThat(bar.locator("#home-title")).hasText("WebGoat");
+      var height = bar.boundingBox().height;
+
+      shell.menuLesson("JWT tokens").hover();
+      assertThat(bar.locator("#home-title")).hasText("JWT tokens");
+      assertThat(bar).containsText("A7 Authentication Failures");
+      assertThat(bar).containsText("Tamper with JSON Web Tokens");
+      assertThat(bar).containsText("8 assignments");
+      assertThat(bar).containsText("Advanced");
+      assertThat(bar).containsText("Authentication, Cryptography");
+      assertThat(bar.boundingBox().height).isEqualTo(height);
+
+      shell.menuCategory("(A3) Software Supply Chain Failures").hover();
+      assertThat(bar.locator("#home-title")).hasText("Software Supply Chain Failures");
+      assertThat(bar).containsText("0 of 1 lessons solved");
+
+      shell.getPage().mouse().move(2, 2);
+      assertThat(bar.locator("#home-title")).hasText("WebGoat");
+
+      // The keyboard does the same.
+      shell.menuLesson("HTTP Proxies").focus();
+      assertThat(bar.locator("#home-title")).hasText("HTTP Proxies");
+      shell.search().focus();
+      assertThat(bar.locator("#home-title")).hasText("WebGoat");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+      "cross site, Cross-Site Request Forgeries",
+      "CSRF, Cross-Site Request Forgeries",
+      "xss, Cross Site Scripting",
+      "password, Admin lost password",
+      "injection sql, SQL Injection (intro)",
+      "mcp, Indirect Prompt Injection (MCP)"
+    })
+    @DisplayName("search finds a lesson while typing")
+    void search(String query, String title, Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.openHome();
+
+      shell.search().pressSequentially(query);
+
+      assertThat(shell.menuLesson(title)).isVisible();
+      assertThat(shell.menuLesson("HTTP Proxies")).hasCount(0);
+      // Typing never opens a lesson.
+      assertThat(shell.getPage()).hasURL(Pattern.compile("#overview$"));
+
+      shell.search().press("Escape");
+      assertThat(shell.search()).hasValue("");
+      assertThat(shell.menuLesson("HTTP Proxies")).isVisible();
+    }
+
+    @Test
+    @DisplayName("Enter in the search box opens the lesson that matches best")
+    void searchAndOpen(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.open(HTTP_BASICS);
+      assertThat(shell.getLessonTitle()).hasText("HTTP Basics");
+
+      shell.openOverview();
+      assertThat(shell.search()).isFocused();
+      shell.search().fill("ssrf");
+      shell.search().press("Enter");
+
+      assertThat(shell.getLessonTitle()).hasText("Server-Side Request Forgery");
+      assertThat(shell.getMenu()).isHidden();
+
+      // The next time every lesson is there again.
+      shell.openOverview();
+      assertThat(shell.search()).hasValue("");
+      assertThat(shell.menuLesson("HTTP Basics")).isVisible();
+    }
+
+    @Test
+    @DisplayName("on a path, search also finds the lessons outside it")
+    void searchOutsidePath(Browser browser) {
+      var shell = newUser(browser);
+      shell.choosePath("I build web apps");
+      assertThat(shell.pathLessons()).hasCount(12);
+
+      shell.search().fill("sql");
+
+      assertThat(shell.pathLessons())
+          .hasText(new String[] {"SQL Injection (intro)", "SQL Injection (mitigation)"});
+      assertThat(shell.getPage().locator("#outside-path .wg-overview-title"))
+          .hasText(new String[] {"SQL Injection (advanced)"});
+    }
+
+    @Test
+    @DisplayName("the last lesson of one user is not offered to another user of the same browser")
+    void lastLessonIsPerUser(Browser browser) {
+      var shell = newUser(browser);
+      var page = shell.getPage();
+      assertThat(page.locator("#home-continue")).hasText("Start lesson");
+      shell.openHash("lesson/JWT.lesson/3");
+      assertThat(shell.currentPageLink()).hasText("4");
+
+      org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(page, webGoatUrl("logout"));
+      org.owasp.webgoat.playwright.webgoat.helpers.Navigation.navigate(page, webGoatUrl("login"));
+      // Another user in the same browser starts at the beginning.
+      new WebGoatLoginPage(page)
+          .login(Authentication.getTweety().name(), Authentication.getTweety().password());
+      shell.openHome();
+      assertThat(page.locator("#home-title")).not().hasText("JWT tokens");
+    }
+
+    @Test
+    @DisplayName("the home page continues with the last lesson at the page that was open, until it is solved")
+    void continueWithLastLesson(Browser browser) {
+      var shell = newUser(browser);
+      var page = shell.getPage();
+      shell.openHash("lesson/JWT.lesson/3");
+      assertThat(shell.currentPageLink()).hasText("4");
+
+      page.locator("#home-link").click();
+      assertThat(page.locator("#home-hero")).containsText("Continue where you left off");
+      assertThat(page.locator("#home-title")).hasText("JWT tokens");
+      page.locator("#home-continue").click();
+      assertThat(page).hasURL(Pattern.compile("#lesson/JWT\\.lesson/3$"));
+
+      shell.open(INSECURE_LOGIN);
+      assertThat(shell.getLessonTitle()).hasText("Insecure Login");
+      solveSome(page);
+      shell.openHome();
+      assertThat(page.locator("#home-hero")).containsText("Up next");
+      assertThat(page.locator("#home-title")).hasText("JWT tokens");
+    }
+
+    @Test
+    @DisplayName("the button in the top bar shows the lesson with its progress and opens the overview")
+    void panel(Browser browser) {
+      var shell = newUser(browser);
+      var page = shell.getPage();
+      assertThat(shell.switcher()).isHidden();
+      shell.open(new LessonName("MissingFunctionAC"));
+
+      assertThat(shell.switcher())
+          .hasText(Pattern.compile("^A1\\s*Missing Function Level Access Control\\s*0/3$"));
+      assertThat(shell.switcher()).hasAttribute("aria-expanded", "false");
+      assertThat(shell.getMenu()).isHidden();
+
+      shell.switcher().click();
+      assertThat(shell.switcher()).hasAttribute("aria-expanded", "true");
+      var current = shell.menuLesson("Missing Function Level Access Control");
+      assertThat(current).hasAttribute("aria-current", "page");
+      var detail = page.locator("#overview-detail");
+      assertThat(detail).containsText("A hidden menu item is not a locked door.");
+      shell.menuLesson("Password reset").hover();
+      assertThat(detail).containsText("security questions");
+      assertThat(detail).containsText("5 assignments");
+
+      // Escape first closes the list of paths, then the panel.
+      shell.pathSwitcher().click();
+      page.keyboard().press("Escape");
+      assertThat(page.locator("#path-options")).isHidden();
+      assertThat(shell.getMenu()).isVisible();
+      page.keyboard().press("Escape");
+      assertThat(shell.getMenu()).isHidden();
+      assertThat(shell.switcher()).isFocused();
+
+      shell.switcher().click();
+      assertThat(shell.getMenu()).isVisible();
+      shell.getPage().locator("#header").click(new Locator.ClickOptions().setPosition(5, 5));
+      assertThat(shell.getMenu()).isHidden();
+    }
+
+    @Test
+    @DisplayName("the / key goes to the search box, but not while typing")
     void keyboardShortcut(Browser browser) {
-      var shell = openLesson(browser);
-      var page = shell.getPage();
-      var toggle = page.locator("#menu-toggle");
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.openHash("lesson/HttpBasics.lesson/3");
+      var answer = shell.getVisibleLessonPage().locator("input[name='magic_answer']");
 
-      page.keyboard().press("[");
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
+      answer.press("/");
+      assertThat(answer).hasValue("/");
+      assertThat(shell.getMenu()).isHidden();
 
-      var search = page.locator("#search");
-      search.press("[");
-      assertThat(search).hasValue("[");
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
-
-      search.fill("");
       shell.getLessonTitle().click();
-      page.keyboard().press("[");
-      assertThat(toggle).hasAttribute("aria-expanded", "true");
+      shell.getPage().keyboard().press("/");
+      assertThat(shell.search()).isFocused();
+      assertThat(shell.search()).hasValue("");
     }
 
     @Test
-    @DisplayName("on a small screen the menu button still opens the full menu as a drawer")
-    void smallScreen(Browser browser) {
-      var shell = openLesson(browser);
+    @DisplayName("previous and next lesson follow the path, or the overview without one")
+    void previousAndNextLesson(Browser browser) {
+      var shell = newUser(browser);
       var page = shell.getPage();
-      var toggle = page.locator("#menu-toggle");
-      toggle.click();
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
+      var previous = page.locator("#previous-lesson");
+      var next = page.locator("#next-lesson");
+      shell.open(new LessonName("WebGoatIntroduction"));
+      assertThat(previous).isHidden();
+      assertThat(next).hasText(Pattern.compile("Next lesson\\s*WebWolf"));
 
+      shell.open(new LessonName("SqlInjection"));
+      assertThat(next).containsText("SQL Injection (advanced)");
+      shell.openOverview();
+      shell.choosePath("I build web apps");
+      assertThat(previous).isHidden();
+      assertThat(next).containsText("SQL Injection (mitigation)");
+
+      page.keyboard().press("Escape");
+      next.click();
+      assertThat(shell.getLessonTitle()).hasText("SQL Injection (mitigation)");
+      assertThat(previous).containsText("SQL Injection (intro)");
+    }
+
+    @Test
+    @DisplayName("on a phone the overview is one column that fits the screen")
+    void smallScreen(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      var page = shell.getPage();
       page.setViewportSize(390, 800);
-      assertThat(page.locator("#lesson-location")).isHidden();
-      assertThat(toggle).hasAttribute("aria-expanded", "false");
+      shell.open(HTTP_BASICS);
 
-      toggle.click();
-      assertThat(toggle).hasAttribute("aria-expanded", "true");
-      assertThat(shell.menuLesson(LESSON)).isVisible();
-      assertThat(width(page.locator("#sidebar"))).isEqualTo(280);
+      shell.openOverview();
+      var lesson = shell.menuLesson("JWT tokens");
+      lesson.scrollIntoViewIfNeeded();
+      assertThat(lesson.boundingBox().width).isGreaterThan(280);
+      assertThat(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"))
+          .isEqualTo(true);
+      lesson.click();
+      assertThat(shell.getLessonTitle()).hasText("JWT tokens");
+      assertThat(shell.getMenu()).isHidden();
     }
   }
 
@@ -496,7 +659,7 @@ class ShellUITest extends PlaywrightTest {
   class Assignments {
 
     @Test
-    @DisplayName("solving an assignment shows feedback, the check mark, a green page link and a solved lesson in the menu")
+    @DisplayName("solving an assignment shows feedback, the check mark, a green page link and a solved lesson in the overview")
     void solveAssignment(Browser browser) {
       var shell = new ShellPage(Authentication.tweety(browser));
       shell.resetLesson(INSECURE_LOGIN);
@@ -521,7 +684,7 @@ class ShellUITest extends PlaywrightTest {
               .evaluate("bar => getComputedStyle(bar, '::before').backgroundColor");
       assertThat(barColor).isEqualTo("rgb(74, 222, 128)");
 
-      shell.openCategory("(A7) Authentication Failures");
+      shell.openOverview();
       assertThat(shell.menuEntry("Insecure Login").locator(".lesson-complete")).isVisible();
     }
 
@@ -1016,11 +1179,13 @@ class ShellUITest extends PlaywrightTest {
       student.getPage().locator("#choose-path-start").click();
 
       assertThat(student.getPage()).hasURL(Pattern.compile("#lesson/JWT\\.lesson$"));
+      student.openOverview();
       assertThat(student.pathSwitcher()).containsText("Friday workshop");
       assertThat(student.pathLessons()).hasText(order);
 
       // The path is stored for the student, so it is still there after a reload.
       student.getPage().reload();
+      student.openOverview();
       assertThat(student.pathSwitcher()).containsText("Friday workshop");
       assertThat(student.pathLessons()).hasText(order);
     }
@@ -1114,50 +1279,18 @@ class ShellUITest extends PlaywrightTest {
   }
 
   @Test
-  @DisplayName("the menu groups the categories, marks the open one and previews a lesson on hover")
-  void menuGroupsAndHover(Browser browser) {
-    var shell = new ShellPage(Authentication.sylvester(browser));
-    shell.open(new LessonName("JWT"));
-
-    var menu = shell.getMenu();
-    assertThat(menu.locator(".wg-nav-heading"))
-        .hasText(new String[] {"OWASP Top 10:2025", "More practice"});
-    assertThat(menu.locator(".wg-nav-group").first()).containsText("Introduction");
-
-    var category = shell.menuCategory("(A7) Authentication Failures");
-    assertThat(category).hasAttribute("aria-expanded", "true");
-    assertThat(category.locator(".wg-nav-code")).hasText("A7");
-    assertThat(category.locator(".wg-nav-code")).hasCSS("color", "rgb(255, 155, 140)");
-
-    var accent = "rgb(194, 38, 27)";
-    assertThat(shell.menuLesson("JWT tokens")).hasCSS("background-color", accent);
-    var other = shell.menuLesson("Password reset");
-    assertThat(other).not().hasCSS("background-color", accent);
-    other.hover();
-    assertThat(other).hasCSS("background-color", accent);
-
-    // Re-rendering the menu keeps the keyboard focus on the category. Wait until the lesson has
-    // loaded first: its scripts load synchronously, and Firefox drops a key press meanwhile.
-    assertThat(shell.currentPageLink()).hasText("1");
-    category.press("Enter");
-    assertThat(category).hasAttribute("aria-expanded", "false");
-    assertThat(category).isFocused();
-  }
-
-  @Test
   @DisplayName("the lessons about trusting the browser sit in their OWASP Top 10 category")
   void clientSideLessonsInTopTen(Browser browser) {
     var shell = new ShellPage(Authentication.sylvester(browser));
     shell.open(HTTP_BASICS);
 
+    shell.openOverview();
     assertThat(shell.menuCategory("Client side")).hasCount(0);
 
-    shell.openCategory("(A6) Insecure Design");
-    assertThat(shell.menuCategory("(A6) Insecure Design").locator(".wg-nav-code")).hasText("A6");
+    assertThat(shell.menuCategory("(A6) Insecure Design").locator(".wg-overview-code")).hasText("A6");
     assertThat(shell.menuLesson("Bypass front-end restrictions")).isVisible();
     assertThat(shell.menuLesson("HTML tampering")).isVisible();
 
-    shell.openCategory("(A1) Broken Access Control");
     assertThat(shell.menuLesson("Client side filtering")).isVisible();
   }
 
@@ -1167,9 +1300,9 @@ class ShellUITest extends PlaywrightTest {
     var shell = new ShellPage(Authentication.sylvester(browser));
     shell.open(HTTP_BASICS);
 
+    shell.openOverview();
     // 2025 merges SSRF into Broken Access Control and lists CSRF, path traversal and open
     // redirect there as well.
-    shell.openCategory("(A1) Broken Access Control");
     for (var lesson :
         List.of(
             "Server-Side Request Forgery",
@@ -1179,15 +1312,12 @@ class ShellUITest extends PlaywrightTest {
       assertThat(shell.menuLesson(lesson)).isVisible();
     }
 
-    shell.openCategory("(A3) Software Supply Chain Failures");
     assertThat(shell.menuLesson("Vulnerable Components")).isVisible();
 
-    shell.openCategory("(A7) Authentication Failures");
     assertThat(shell.menuLesson("Hijack a session")).isVisible();
     assertThat(shell.menuLesson("Spoofing an Authentication Cookie")).isVisible();
 
-    shell.openCategory("(A10) Mishandling of Exceptional Conditions");
-    assertThat(shell.menuCategory("(A10) Mishandling of Exceptional Conditions").locator(".wg-nav-code"))
+    assertThat(shell.menuCategory("(A10) Mishandling of Exceptional Conditions").locator(".wg-overview-code"))
         .hasText("A10");
     assertThat(shell.menuLesson("HTTP Parameter Pollution")).isVisible();
   }
