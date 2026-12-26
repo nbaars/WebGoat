@@ -153,10 +153,7 @@ export class OverviewView {
   #searchKey(event) {
     if (event.key === 'Enter') {
       event.preventDefault();
-      const query = this.#search.value;
-      if (!query.trim()) return;
-      const found = this.#found();
-      const best = found.find((lesson) => titleMatches(lesson, query)) ?? found[0];
+      const best = this.#bestMatch();
       if (best) this.#navigate(best.route);
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -166,6 +163,14 @@ export class OverviewView {
       this.#search.value = '';
       this.#renderLessons();
     }
+  }
+
+  /** The lesson that Enter opens; undefined without a search or when nothing is found. */
+  #bestMatch() {
+    const query = this.#search.value;
+    if (!query.trim()) return undefined;
+    const found = this.#found();
+    return found.find((lesson) => titleMatches(lesson, query)) ?? found[0];
   }
 
   /** The lessons on the screen, in order. */
@@ -203,7 +208,6 @@ export class OverviewView {
     this.#renderFilters();
     this.#renderPath();
     this.#renderLessons();
-    this.#renderDetail();
   }
 
   #renderFilters() {
@@ -256,6 +260,7 @@ export class OverviewView {
         this.#found().length === 0 && h('p', { class: 'wg-overview-none', role: 'status' }, t('overview.none'))
       )
     );
+    this.#renderDetail();
   }
 
   /** @param {readonly MenuCategory[]} menu */
@@ -358,7 +363,7 @@ export class OverviewView {
     };
   }
 
-  /** The strip under the lessons, shown in the panel: what the user points at, or the open lesson. */
+  /** The strip under the lessons, shown in the panel: what the user points at, else the best match of the search, else the open lesson. */
   #renderDetail() {
     const { state } = this.#store;
     const category = state.menu.find((c) => c.id === state.previewId);
@@ -367,7 +372,9 @@ export class OverviewView {
       return;
     }
     const lessons = state.menu.flatMap((c) => c.lessons);
-    const lesson = lessons.find((l) => l.id === state.previewId) ?? currentLesson(state);
+    const lesson =
+      lessons.find((l) => l.id === state.previewId) ??
+      (this.#search.value.trim() ? this.#bestMatch() : currentLesson(state));
     if (!lesson) {
       mount(this.#detail);
       return;

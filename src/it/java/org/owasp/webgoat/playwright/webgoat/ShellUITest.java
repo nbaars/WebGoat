@@ -501,6 +501,37 @@ class ShellUITest extends PlaywrightTest {
     }
 
     @Test
+    @DisplayName("while searching, the panel describes the lesson that Enter opens")
+    void searchDescribesBestMatch(Browser browser) {
+      var shell = new ShellPage(Authentication.sylvester(browser));
+      shell.open(HTTP_BASICS);
+      shell.openOverview();
+      var described = shell.getPage().locator("#overview-detail strong");
+      assertThat(described).hasText("HTTP Basics");
+
+      shell.search().fill("jwt");
+      assertThat(described).hasText("JWT tokens");
+
+      // Pointing at another lesson goes first.
+      shell.search().fill("cross site");
+      assertThat(described).hasText("Cross-Site Request Forgeries");
+      shell.menuLesson("Cross Site Scripting (stored)").hover();
+      assertThat(described).hasText("Cross Site Scripting (stored)");
+      shell.search().hover();
+      assertThat(described).hasText("Cross-Site Request Forgeries");
+
+      shell.search().fill("no such lesson");
+      assertThat(described).hasCount(0);
+
+      shell.search().press("Escape");
+      assertThat(described).hasText("HTTP Basics");
+
+      shell.search().fill("cross site");
+      shell.search().press("Enter");
+      assertThat(shell.getLessonTitle()).hasText("Cross-Site Request Forgeries");
+    }
+
+    @Test
     @DisplayName("on a path, search also finds the lessons outside it")
     void searchOutsidePath(Browser browser) {
       var shell = newUser(browser);
