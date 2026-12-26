@@ -1,0 +1,58 @@
+== Assignment 2: the same nonce twice
+
+You cannot wait 50 days, so this version makes the mistake larger. The first 12 bytes of a cursor are
+still the nonce, but only 3 of them are random. The other 9 are a version number and the id of the
+database. A nonce now repeats after a few thousand cursors.
+
+When two cursors have the same nonce, they have the same keystream. XOR then removes the encryption:
+
+----
+hidden text = your text XOR your ciphertext XOR hidden ciphertext
+----
+
+So you need one cursor with a text you know, and one cursor of the hidden ticket, both with the same
+nonce.
+
+. Give your own ticket a title of about 80 characters. It has to be longer than the hidden title.
+. With page size 1, search for your own title. The cursor now contains your ticket. The text has the
+  same format as in assignment 1.
+. With page size 1, search for `Confidential`. The page is empty, but there is a cursor.
+. Collect both kinds of cursors until two of them have the same nonce.
+
+Submit the hidden title. It is not the same title as in assignment 1.
+
+.A script for the browser console that collects the cursors
+[%collapsible]
+====
+[source,javascript]
+----
+const myTitle = 'the title of your own ticket';
+
+const bytes = cursor => Uint8Array.from(
+    atob(cursor.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
+const xor = (a, b) => a.slice(0, Math.min(a.length, b.length)).map((x, i) => x ^ b[i]);
+
+async function cursorFor(q) {
+  const params = new URLSearchParams({q, size: 1});
+  const response = await fetch('EncryptedCursor/nonce/tickets/search?' + params);
+  return (await response.json()).next;
+}
+
+async function findSameNonce() {
+  const mine = new Map(), hidden = new Map();
+  for (let i = 0; i < 10000; i++) {
+    const [m, h] = await Promise.all([cursorFor(myTitle), cursorFor('Confidential')]);
+    // 16 characters of base64 are 12 bytes: the nonce
+    mine.set(m.slice(0, 16), m);
+    hidden.set(h.slice(0, 16), h);
+    for (const nonce of [m.slice(0, 16), h.slice(0, 16)]) {
+      if (mine.has(nonce) && hidden.has(nonce)) {
+        return {mine: bytes(mine.get(nonce)), hidden: bytes(hidden.get(nonce))};
+      }
+    }
+  }
+}
+
+const pair = await findSameNonce();
+----
+====
