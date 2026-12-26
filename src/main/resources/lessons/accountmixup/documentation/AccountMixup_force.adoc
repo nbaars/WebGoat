@@ -1,0 +1,8 @@
+== Read Tom's tickets
+
+GoatDesk sends a random `state` and refuses values it does not know. You are at your own laptop,
+signed in to Tracker as yourself.
+
+Make sure that Tom's next ticket ends up in *your* Tracker account. Tom opens every link he gets,
+and he is always logged in to GoatDesk. His next ticket is confidential and has an export code in
+it. Submit that code.

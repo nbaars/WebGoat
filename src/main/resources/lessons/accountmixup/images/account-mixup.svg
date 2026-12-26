@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Three routes to the same bug: two identities that nobody compares" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9a9a90"/></marker>
+  </defs>
+  <rect width="760" height="400" fill="#ffffff"/>
+  <text x="24" y="32" font-size="15" font-weight="600" fill="#1f1f1f">Three routes to the same bug: two identities that nobody compares</text>
+  <text x="24" y="68" font-weight="600" fill="#5f5f5f">1. By accident: a browser still signed in as Jerry</text>
+  <rect x="24" y="80" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M184 112H207" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="104" y="108" text-anchor="middle" fill="#1f1f1f">You click</text>
+  <text x="104" y="126" text-anchor="middle" fill="#1f1f1f">Connect Tracker</text>
+  <rect x="208" y="80" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M368 112H391" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="288" y="108" text-anchor="middle" fill="#1f1f1f">Tracker sees</text>
+  <text x="288" y="126" text-anchor="middle" fill="#1f1f1f">Jerry's sign-in</text>
+  <rect x="392" y="80" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M552 112H575" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="472" y="108" text-anchor="middle" fill="#1f1f1f">Callback brings</text>
+  <text x="472" y="126" text-anchor="middle" fill="#1f1f1f">a code for Jerry</text>
+  <rect x="576" y="80" width="160" height="64" rx="8" fill="#d13438" fill-opacity="0.1" stroke="#d13438" stroke-width="2"/>
+  <text x="656" y="108" text-anchor="middle" font-weight="600" fill="#1f1f1f">Jerry is linked</text>
+  <text x="656" y="126" text-anchor="middle" font-weight="600" fill="#1f1f1f">to your account</text>
+  <text x="24" y="184" font-weight="600" fill="#5f5f5f">2. By force: Tom finishes a flow that you started</text>
+  <rect x="24" y="196" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M184 228H207" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="104" y="224" text-anchor="middle" fill="#1f1f1f">You approve</text>
+  <text x="104" y="242" text-anchor="middle" fill="#1f1f1f">as yourself</text>
+  <rect x="208" y="196" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M368 228H391" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="288" y="224" text-anchor="middle" fill="#1f1f1f">You keep the</text>
+  <text x="288" y="242" text-anchor="middle" fill="#1f1f1f">callback link</text>
+  <rect x="392" y="196" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M552 228H575" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="472" y="224" text-anchor="middle" fill="#1f1f1f">Tom opens it,</text>
+  <text x="472" y="242" text-anchor="middle" fill="#1f1f1f">logged in as Tom</text>
+  <rect x="576" y="196" width="160" height="64" rx="8" fill="#d13438" fill-opacity="0.1" stroke="#d13438" stroke-width="2"/>
+  <text x="656" y="224" text-anchor="middle" font-weight="600" fill="#1f1f1f">You are linked</text>
+  <text x="656" y="242" text-anchor="middle" font-weight="600" fill="#1f1f1f">to Tom's account</text>
+  <text x="24" y="300" font-weight="600" fill="#5f5f5f">3. In one request: two credentials</text>
+  <rect x="24" y="312" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M184 344H207" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="104" y="340" text-anchor="middle" fill="#1f1f1f">Your session</text>
+  <text x="104" y="358" text-anchor="middle" fill="#1f1f1f">may delete</text>
+  <rect x="208" y="312" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M368 344H391" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="288" y="340" text-anchor="middle" fill="#1f1f1f">Jerry's token</text>
+  <text x="288" y="358" text-anchor="middle" fill="#1f1f1f">is read and create</text>
+  <rect x="392" y="312" width="160" height="64" rx="8" fill="none" stroke="#9a9a90" stroke-width="1.25"/>
+  <path d="M552 344H575" fill="none" stroke="#9a9a90" stroke-width="1.25" marker-end="url(#a)"/>
+  <text x="472" y="340" text-anchor="middle" fill="#1f1f1f">Tracker adds up</text>
+  <text x="472" y="358" text-anchor="middle" fill="#1f1f1f">the rights</text>
+  <rect x="576" y="312" width="160" height="64" rx="8" fill="#d13438" fill-opacity="0.1" stroke="#d13438" stroke-width="2"/>
+  <text x="656" y="340" text-anchor="middle" font-weight="600" fill="#1f1f1f">You delete</text>
+  <text x="656" y="358" text-anchor="middle" font-weight="600" fill="#1f1f1f">as Jerry</text>
+</svg>

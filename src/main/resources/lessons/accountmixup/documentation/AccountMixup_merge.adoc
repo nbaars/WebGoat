@@ -1,0 +1,16 @@
+== Two badges, one door
+
+Tracker's API accepts a session cookie from the browser and a bearer token from other applications.
+To delete an issue, a request must pass two checks: it runs as the *owner* of the issue, and it has
+the right `issue:delete`.
+
+[cols="2,2,2",options="header"]
+|===
+| Credential | Request runs as | Rights
+| Your session | you | `issue:read`, `issue:create`, `issue:delete`
+| Token from the shared laptop | Jerry | `issue:read`, `issue:create`
+|===
+
+Neither of these can delete Jerry's issue `TRK-207`. Delete it anyway.
+
+You need the token from page 2.

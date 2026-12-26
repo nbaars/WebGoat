@@ -1,0 +1,23 @@
+== From accident to attack
+
+On the shared laptop it went wrong by accident. An attacker can cause the same mix-up on purpose:
+
+. The attacker starts a connect flow and approves it with their own Tracker account.
+. Tracker sends the browser back to GoatDesk with a link that holds the code. The attacker does not
+  open that link, but sends it to a victim.
+. The victim opens it while logged in to GoatDesk. GoatDesk exchanges the code and links the
+  *attacker's* Tracker account to the *victim's* GoatDesk account.
+
+Atlassian describes this attack for Jira in its
+https://developer.atlassian.com/cloud/oauth/getting-started/faq[OAuth FAQ].
+
+=== What state is for
+
+OAuth has the `state` parameter for this. The application puts a random value in the request to
+the authorization server and gets it back in the callback. If the value in the callback does not
+belong to the session of the user who opens it, somebody else started the flow.
+
+The comparison with the session is what protects the user. A `state` that is random, but that the
+application only looks up in a list of values it once issued, proves that _somebody_ started a
+flow. The attacker did. The Python library Authlib had this problem when it kept `state` in a
+shared cache (CVE-2025-68158).

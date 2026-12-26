@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link rel="stylesheet" type="text/css" th:href="@{/lesson_css/accountmixup.css(v=${@environment.getProperty('webgoat.build.version')})}"/>
+<span id="am-config" th:attr="data-base=@{/AccountMixup}"></span>
+
+<!-- 1. Whose account is this? -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_intro.adoc}"></div>
+</div>
+
+<!-- 2. Assignment 1: linked by accident -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_accident.adoc}"></div>
+    <div class="attack-container am-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="card am-browser" id="am-shared" data-browser="SHARED_LAPTOP">
+            <div class="card-header"><strong>Browser on the shared laptop</strong><code class="am-address"></code></div>
+            <div class="card-body am-screen"></div>
+        </div>
+        <label for="am-me-token">Access token</label>
+        <div class="input-group">
+            <input id="am-me-token" class="form-control" type="text" autocomplete="off" placeholder="The token GoatDesk received"/>
+            <button type="button" class="btn btn-secondary" id="am-call-me">Call Tracker: GET /me</button>
+        </div>
+        <pre class="am-response" id="am-me-response"></pre>
+        <form class="attack-form" id="am-account-form" method="POST" th:action="@{/AccountMixup/linked-account}">
+            <label for="am-account-id">Which Tracker account is linked to you?</label>
+            <div class="input-group">
+                <input id="am-account-id" name="accountId" class="form-control" type="text" autocomplete="off" placeholder="acc-..."/>
+                <button type="submit" class="btn btn-primary">Submit account id</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 3. How an attacker forces it -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_state.adoc}"></div>
+</div>
+
+<!-- 4. Assignment 2: linked by force -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_force.adoc}"></div>
+    <div class="attack-container am-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="card am-browser" id="am-own" data-browser="OWN_LAPTOP">
+            <div class="card-header"><strong>Your own browser</strong><code class="am-address"></code></div>
+            <div class="card-body am-screen"></div>
+        </div>
+        <label for="am-link">Send Tom a link</label>
+        <div class="input-group">
+            <input id="am-link" class="form-control" type="text" autocomplete="off" placeholder="Hi Tom, could you have a look at this?"/>
+            <button type="button" class="btn btn-danger" id="am-send">Send to Tom</button>
+        </div>
+        <pre class="am-response" id="am-tom-response"></pre>
+        <button type="button" class="btn btn-secondary" id="am-load-issues">Show the issues in my Tracker account</button>
+        <div id="am-issues"></div>
+        <form class="attack-form" id="am-ticket-form" method="POST" th:action="@{/AccountMixup/ticket-code}">
+            <label for="am-ticket-code">Export code from Tom's confidential ticket</label>
+            <div class="input-group">
+                <input id="am-ticket-code" name="ticketCode" class="form-control" type="text" autocomplete="off" placeholder="PAY-..."/>
+                <button type="submit" class="btn btn-primary">Submit code</button>
+            </div>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 5. Assignment 3: two credentials in one request -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_merge.adoc}"></div>
+    <div class="attack-container am-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="am-delete-form" method="POST" additionalHeaders="amDeleteHeaders"
+              th:action="@{/AccountMixup/tracker/issues/delete}">
+            <label for="am-issue">Issue</label>
+            <select id="am-issue" name="issue" class="form-select">
+                <option value="TRK-101">TRK-101 Order a new keyboard (yours)</option>
+                <option value="TRK-207">TRK-207 Cheese budget 2027 (Jerry's)</option>
+            </select>
+            <div class="form-check">
+                <input id="am-session" class="form-check-input" type="checkbox" name="sendSession" value="true" checked/>
+                <label for="am-session" class="form-check-label">Send my Tracker session cookie (you, all rights)</label>
+            </div>
+            <label for="am-delete-token">Authorization: Bearer</label>
+            <input id="am-delete-token" class="form-control" type="text" autocomplete="off" placeholder="Leave empty to send no token"/>
+            <button type="submit" class="btn btn-danger am-submit">DELETE issue</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 6. Assignment 4: bind the identities -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_bind.adoc}"></div>
+    <div class="attack-container am-panel">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <form class="attack-form" id="am-policy-form" method="POST" th:action="@{/AccountMixup/policy}">
+            <fieldset>
+                <legend>GoatDesk accepts a callback when its <code>state</code></legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="state" value="issued" id="am-state-issued" checked/>
+                    <label class="form-check-label" for="am-state-issued">was issued by GoatDesk</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="state" value="same_session" id="am-state-session"/>
+                    <label class="form-check-label" for="am-state-session">was issued to the session that opens the callback</label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Before it links the Tracker account, GoatDesk</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="linking" value="direct" id="am-link-direct" checked/>
+                    <label class="form-check-label" for="am-link-direct">does nothing extra</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="linking" value="same_email" id="am-link-email"/>
+                    <label class="form-check-label" for="am-link-email">requires the same email address in both accounts</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="linking" value="confirm" id="am-link-confirm"/>
+                    <label class="form-check-label" for="am-link-confirm">shows the name of the Tracker account and asks for confirmation</label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>When a request has a session and a token, Tracker</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="merging" value="always" id="am-merge-always" checked/>
+                    <label class="form-check-label" for="am-merge-always">adds up the rights of both</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="merging" value="same_user" id="am-merge-same"/>
+                    <label class="form-check-label" for="am-merge-same">adds up the rights only when both belong to the same user</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="merging" value="never" id="am-merge-never"/>
+                    <label class="form-check-label" for="am-merge-never">uses only the rights of the token</label>
+                </div>
+            </fieldset>
+            <button type="submit" class="btn btn-primary am-submit">Apply and run the five cases</button>
+        </form>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+
+<!-- 7. Mitigations -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_mitigations.adoc}"></div>
+</div>
+
+<!-- 8. Quiz -->
+<div class="lesson-page-wrapper">
+    <div class="adoc-content" th:replace="~{doc:lessons/accountmixup/documentation/AccountMixup_quiz.adoc}"></div>
+    <div class="attack-container">
+        <div class="assignment-success"><i class="bi bi-check-lg hidden" aria-hidden="true"></i></div>
+        <div class="container-fluid">
+            <form id="quiz-form" class="attack-form" method="POST" th:action="@{/AccountMixup/quiz}" role="form">
+                <div class="quiz" data-quiz="accountmixup"></div>
+                <input class="btn btn-primary" name="Quiz_solutions" value="Submit answers" type="SUBMIT"/>
+            </form>
+        </div>
+        <div class="attack-feedback"></div>
+        <div class="attack-output"></div>
+    </div>
+</div>
+<script th:src="@{/lesson_js/accountmixup.js(v=${@environment.getProperty('webgoat.build.version')})}"></script>
+</html>

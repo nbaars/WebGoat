@@ -1,0 +1,10 @@
+== Connected, but to whom?
+
+You borrow the laptop in the meeting room, log in to GoatDesk and connect Tracker. Jerry used the
+same laptop this morning.
+
+Go through the connect flow. GoatDesk reports that Tracker is connected. Now find out *whose*
+Tracker account that is: ask Tracker with the token that GoatDesk received, and submit the account
+id.
+
+There is no attacker in this assignment.
