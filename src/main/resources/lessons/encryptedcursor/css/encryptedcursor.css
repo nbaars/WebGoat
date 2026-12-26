@@ -1,0 +1,10 @@
+.ec-search { border: 1px solid var(--bs-border-color); border-radius: 8px; padding: .75rem; margin-bottom: 1rem; }
+pre.ec-response { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; min-height: 4rem; margin: .75rem 0 0; }
+.ec-panel .form-label { margin-top: .75rem; margin-bottom: .25rem; font-weight: 600; }
+.ec-search .form-label { margin-top: 0; }
+.ec-mono { font-family: var(--bs-font-monospace); font-size: .8rem; }
+.ec-results tr.ec-fail td { background: rgba(220, 53, 69, .12); }
+.ec-results tr.ec-pass td { background: rgba(25, 135, 84, .08); }
+#ec-own-result { margin-top: 1rem; }
+.ec-figure { margin-bottom: 1rem; }
+.ec-figure img { max-width: 100%; }
