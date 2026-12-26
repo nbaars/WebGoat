@@ -28,3 +28,11 @@ button#task4-autofill {
   cursor: pointer;
 }
 button#task4-autofill:hover { background: #ffca2c; }
+
+/* GoatShop boxes of Task 5 and 5b */
+.goatshop-box {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+}
+.goatshop-api-output:empty { display: none; }

@@ -1,5 +1,35 @@
 === Real world examples
 
+[#cve-2026-129108]
+==== CVE-2026-129108: OAuth callback leaks the REST access token
+
+Published on 15 December 2026 on
+https://www.openwall.com/lists/oss-security/2026/12/15/23[oss-security^].
+
+.Flow
+. The OAuth login endpoint `/oauth/authenticate/<provider>` of Apache Grails Spring Security REST
+  accepted any URL as its callback
+. After the login at the OAuth provider, the browser was redirected to that URL with a freshly issued
+  REST access token appended
+. A crafted login link therefore sent the victim's token to the attacker, who could then call the
+  API as the victim
+
+This is exactly what you did in Task 5. Unlike the OAuth code interception below, no second redirect
+is needed: the application itself delivers the token to the attacker's URL.
+
+.Affected and fixed
+* Affected: Apache Grails Spring Security REST 7.0.0-M4 through 7.0.2 and 8.0.0-M1, and the legacy
+  Grails Spring Security REST Plugin 1.2.4 through 7.0.0-M3 (no fix for that legacy artifact)
+* Fixed in Grails 7.0.18, 7.1.8, 7.2.5 and 8.0.1. The fixed versions only redirect to callback URLs
+  whose origin is listed in `grails.plugin.springsecurity.rest.oauth.allowedCallbackOrigins`
+* Some versions in between (for example Grails 7.0.14 to 7.0.17) were not affected, because the
+  parameter failed _before_ the URL was stored. They were safe by accident, not by design
+
+.Mitigations
+* An exact origin allow-list for callbacks, parsed and canonicalized (see Task 5b and the Prevent page)
+* Keep tokens out of redirect URLs: use a server-side session, or a one-time code exchanged with PKCE
+* Short token lifetimes, so a leaked token is worth less
+
 [#oauth-code-leak]
 ==== OAuth 2.0 authorization code interception
 

@@ -57,6 +57,32 @@ public class OpenRedirectLessonPage extends LessonPage {
     return taskOutput("/OpenRedirect/task4");
   }
 
+  /** The GoatShop login link of Task 5 ("t5") or 5b ("t5b"), as the page shows it. */
+  public String loginLink(String task) {
+    return getPage().locator("#" + task + "-login").getAttribute("href");
+  }
+
+  public Locator callApi(String task, String token) {
+    var box = getPage().locator("#" + task + "-api-token").locator("xpath=ancestor::div[contains(@class,'goatshop-api')]");
+    box.locator(".goatshop-api-token").fill(token);
+    box.locator(".goatshop-api-call").click();
+    return box.locator(".goatshop-api-output");
+  }
+
+  public void submitToken(String task, String token) {
+    getPage().locator("#" + task + "token").fill(token);
+    submitTask(action(task));
+  }
+
+  public Locator taskFeedback(String task) {
+    return getPage()
+        .locator("form[action$='" + action(task) + "'] ~ .attack-feedback");
+  }
+
+  public Locator taskOutputOf(String task) {
+    return taskOutput(action(task));
+  }
+
   public void submitMitigation(String url) {
     getPage().locator("#mitigationUrl").fill(url);
     submitTask("/OpenRedirect/mitigation");
@@ -80,9 +106,14 @@ public class OpenRedirectLessonPage extends LessonPage {
     page.locator(".quiz_question[data-question='1'] input[value='2']").check();
     page.locator(".quiz_question[data-question='2'] input[value='0']").check();
     page.locator(".quiz_question[data-question='3'] input[value='0']").check();
+    page.locator(".quiz_question[data-question='4'] input[value='1']").check();
 
     page.locator("#quiz-form input[type='SUBMIT']").click();
-    page.waitForSelector("[data-quiz] .quiz_question.correct:nth-of-type(4)");
+    page.waitForSelector("[data-quiz] .quiz_question.correct:nth-of-type(5)");
+  }
+
+  private static String action(String task) {
+    return "/OpenRedirect/" + task.replace("t", "task");
   }
 
   private void submitTask(String actionSuffix) {
