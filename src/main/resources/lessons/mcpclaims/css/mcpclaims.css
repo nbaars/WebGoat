@@ -1,0 +1,56 @@
+.mc-panel h4 {
+    margin-top: 1em;
+    font-size: 1.05em;
+}
+
+.mc-copy {
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.mc-experiment {
+    max-width: 40em;
+    margin-bottom: 0.5em;
+}
+
+.mc-tools pre {
+    max-height: 24em;
+    overflow: auto;
+}
+
+.mc-log {
+    overflow-x: auto;
+}
+
+.mc-log-table code {
+    word-break: break-all;
+}
+
+.mc-log-table tr.mc-leaked td {
+    background: var(--wg-bad-bg);
+}
+
+.mc-empty {
+    color: var(--bs-secondary-color);
+}
+
+.mc-run {
+    margin-bottom: 0.75em;
+}
+
+.mc-run .card-header label {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    cursor: pointer;
+}
+
+.mc-transcript {
+    margin: 0;
+    white-space: pre-wrap;
+    font-size: 0.85em;
+}
+
+.mc-controls td:first-child {
+    width: 50%;
+}

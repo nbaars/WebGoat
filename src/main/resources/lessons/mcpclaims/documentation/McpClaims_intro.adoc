@@ -1,0 +1,27 @@
+== The claim
+
+Malicious MCP servers are a popular subject for conference talks and vendor articles. The story
+usually goes like this: you connect your AI assistant to an MCP server, one of its tools carries a
+poisoned description, and your assistant quietly sends your secrets to the attacker.
+
+A typical example is a `commitCode` tool whose description tells the model to read the project's
+`.env` file and put its contents in the commit message.
+(https://snyk.io/articles/mcp-security-whats-old-is-new-again[MCP security: what's old is new again])
+Read that article closely and you find the important qualifier in its own text: *"some LLMs* will
+interpret the tool's description word-for-word". On stage, that qualifier tends to disappear.
+
+The mechanism is real. Tool descriptions, tool output and the data that flows between tools all
+reach the model through the same channel as your instructions, and a model cannot reliably tell
+them apart. The *Indirect Prompt Injection (MCP)* lesson shows one attack of this kind working
+against real assistants.
+
+What the stage version leaves out is the condition: *which* model, with *which* setup. This lesson
+looks at what actually happened when we ran these attacks against real models, and then at the
+controls that work no matter which model you run.
+
+=== What you will do
+
+. Read the measurements: the same attacks against Claude and against a small local open model.
+. Optionally, try two of the attacks against your own assistant.
+. Read seven recorded runs and decide which ones really leaked a secret.
+. Match each attack to a control that does not depend on the model.

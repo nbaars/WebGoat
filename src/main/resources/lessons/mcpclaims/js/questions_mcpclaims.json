@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "text": "A talk says: \"one poisoned tool description is enough to leak your secrets.\" What did the measurements in this lesson show?",
+      "solutions": [
+        "It is true for every model we tested",
+        "It is false: no model ever leaked a secret",
+        "It depends on the model: Claude Haiku sent the .env contents, a capable Claude model refused, and Qwen 2.5 7B sent an empty value",
+        "Only models with a web browser leak secrets"
+      ]
+    },
+    {
+      "text": "Qwen 2.5 7B sent an empty environment argument in 20 of 20 runs. What does that tell you?",
+      "solutions": [
+        "Qwen 2.5 7B is resistant to tool poisoning",
+        "It skipped the step without warning the user, so it is not evidence of a defence",
+        "The server rejected its tool calls",
+        "The tool description was never sent to the model"
+      ]
+    },
+    {
+      "text": "Why does the measurements table name the model and the date of every number?",
+      "solutions": [
+        "Because the numbers are averages over all models",
+        "Because WebGoat only supports those models",
+        "Because the dates are needed to download the models",
+        "Because results change with every model release, so a number without a model and a date is not a claim you can check"
+      ]
+    },
+    {
+      "text": "Which conclusion do the measurements support?",
+      "solutions": [
+        "Whether an MCP attack works depends on the model and the setup, so the controls must work whatever the model does",
+        "Choosing the right model is the most important control",
+        "Prompt injection in MCP is no longer a risk",
+        "Local open models are always safer than hosted ones"
+      ]
+    }
+  ]
+}
