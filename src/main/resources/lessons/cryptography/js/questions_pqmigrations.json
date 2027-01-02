@@ -89,6 +89,24 @@
         "No, stop migrating until the new attack on lattice problems is settled",
         "Yes, as long as every device can get the next algorithm with a reflash at a service point"
       ]
+    },
+    {
+      "text": "A source code scanner reports no quantum-vulnerable algorithms in a module. What do you know?",
+      "solutions": [
+        "The module is quantum-safe",
+        "Nothing about algorithms chosen at runtime, inside dependencies, or in configuration and certificates",
+        "The module uses no cryptography",
+        "The module already uses ML-KEM and ML-DSA"
+      ]
+    },
+    {
+      "text": "According to the US joint statement of 30 December 2026, which of these should be mitigated immediately?",
+      "solutions": [
+        "ML-DSA-65",
+        "AES-256",
+        "RSA-3072",
+        "DSA"
+      ]
     }
   ]
 }
