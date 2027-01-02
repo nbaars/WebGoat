@@ -1,0 +1,25 @@
+== Assignment: read the deploy token
+
+The blog import of the shop uses the team's mapper, kept as a private field instead of a bean:
+
+[source,java]
+----
+private final XmlMapper xmlMapper =
+    new XmlMapper(new XmlFactory(XMLInputFactory.newInstance()));
+
+@PostMapping(path = "/SecureDefaults/xml/import", consumes = ALL_VALUE)
+public AttackResult importPost(@RequestBody String xml) {
+    BlogPost post = xmlMapper.readValue(xml, BlogPost.class);
+    ...
+}
+----
+
+The server keeps a deploy token in a file; its location is shown below. Import a blog post that
+makes the server put the contents of that file into one of the fields of the post. The import shows
+you the post it read.
+
+NOTE: In a real attack you would not know the path. A first request with an external DTD on
+WebWolf, like in the link:start.mvc#lesson/XXE.lesson[XXE lesson], tells you that the server parses
+DTDs at all. Here the lesson is about the mapper, not about finding files.
+WebGoat is often a shared server, so an entity can only read files in your own lesson directory. The
+real bean has no such limit: it reads every file the application can read.

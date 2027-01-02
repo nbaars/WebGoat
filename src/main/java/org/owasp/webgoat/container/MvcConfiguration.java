@@ -22,6 +22,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.http.CacheControl;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.xml.JacksonXmlHttpMessageConverter;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -56,6 +58,17 @@ public class MvcConfiguration implements WebMvcConfigurer {
   private static final String UTF8 = "UTF-8";
 
   private final LessonResourceScanner lessonScanner;
+
+  /**
+   * jackson-dataformat-xml is on the classpath for the "Secure defaults" lesson only. Without this,
+   * Spring would answer in XML whenever a browser asks for it (its Accept header prefers
+   * application/xml over the wildcard), which breaks forms that are posted from another page.
+   */
+  @Override
+  public void configureMessageConverters(HttpMessageConverters.ServerBuilder builder) {
+    builder.configureMessageConvertersList(
+        converters -> converters.removeIf(JacksonXmlHttpMessageConverter.class::isInstance));
+  }
 
   @Override
   public void addViewControllers(ViewControllerRegistry registry) {

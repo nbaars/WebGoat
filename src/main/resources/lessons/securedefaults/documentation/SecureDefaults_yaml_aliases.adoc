@@ -1,0 +1,42 @@
+== Part B: the alias limit
+
+YAML lets you define a node once with an _anchor_ (`&name`) and reuse it with an _alias_ (`*name`).
+Nine lists that each contain the previous list nine times are a few hundred bytes, but stand for
+9^9^, almost 390 million, strings: the YAML version of the "billion laughs".
+
+SnakeYAML limits the number of aliases to collections to 50 by default. A team whose large config
+failed with
+
+----
+Number of aliases for non-scalar nodes exceeds the specified max=50
+----
+
+raised the limit:
+
+[source,java]
+----
+LoaderOptions o = new LoaderOptions();
+o.setMaxAliasesForCollections(Integer.MAX_VALUE);   // "big configs failed to load"
+Object config = new Yaml(new SafeConstructor(o)).load(body);
+return jsonMapper.writeValueAsString(config);        // the preview
+----
+
+=== Loading is cheap, using it is not
+
+SnakeYAML does not copy an alias: every `*name` becomes a reference to the same Java object. So
+`load()` itself is fast. Measured on SnakeYAML 2.7 and Java 25:
+
+* the 342-byte document with nine levels loads in about *2 ms*;
+* walking all of its 490 million nodes takes about *2 seconds*;
+* six levels (237 bytes) already become *3.7 MB* of JSON. Nine levels would be more than 2 GB.
+
+The cost comes when your code *uses* the result: walks it, computes a `hashCode()`, writes it out
+as JSON. The limit protects the parser, not your own code.
+
+=== Assignment
+
+The preview below parses with the raised limit and returns the config as JSON. Make the preview
+expand your document to more than a million nodes.
+
+NOTE: The lesson counts the nodes before it writes JSON, and stops at a million. On a real server
+the preview would keep going until it runs out of time or memory, for every user at once.

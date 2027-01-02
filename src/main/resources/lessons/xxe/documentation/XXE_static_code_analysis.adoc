@@ -14,4 +14,8 @@ SonarQube also shows you what you could do to fix this.
 
 image::images/xxe-suggested-fix.png[XXE suggested fix]
 
+NOTE: A parser can also lose its XXE protection without any parser code in sight, for example when
+you hand Jackson's `XmlMapper` an `XMLInputFactory` of your own. See the
+link:start.mvc#lesson/SecureDefaults.lesson[Secure defaults you opt out of] lesson.
+
 If you click on the button below, you can try to do the XXE challenges again and you will notice that the vulnerabilities are mitigated.

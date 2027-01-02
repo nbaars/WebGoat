@@ -1,0 +1,49 @@
+{
+  "questions": [
+    {
+      "text": "Which of these Jackson 3 mappers reads external entities and fetches external DTDs?",
+      "solutions": [
+        "new XmlMapper()",
+        "XmlMapper.builder().build()",
+        "new XmlMapper(new XmlFactory(XMLInputFactory.newInstance()))",
+        "new XmlMapper(new XmlFactory(StaxUtils.createDefensiveInputFactory()))"
+      ]
+    },
+    {
+      "text": "SnakeYAML 2 rejects an old config file with \"Global tag is not allowed\". What is the best fix?",
+      "solutions": [
+        "Remove the tag and bind the document into a concrete class, or allow-list only your own classes in the TagInspector",
+        "options.setTagInspector(tag -> true)",
+        "Go back to SnakeYAML 1.33, which accepted the file",
+        "Catch the exception and load the document again with new Yaml()"
+      ]
+    },
+    {
+      "text": "Which statement about SnakeYAML's alias limit (maxAliasesForCollections) is true?",
+      "solutions": [
+        "With the default limit of 50, a document cannot expand to more than 50 times its size",
+        "Aliases are copied while loading, so a large expansion makes load() slow",
+        "Raising the limit is safe as long as codePointLimit stays at its default",
+        "It protects the parser; code that walks or serializes the loaded result can still be overwhelmed"
+      ]
+    },
+    {
+      "text": "A Spring Boot application had no security configuration. You add one SecurityFilterChain bean with securityMatcher(\"/api/**\"). What happens to a request for /reports?",
+      "solutions": [
+        "It still goes through Boot's default chain and needs a login",
+        "No chain matches it, so Spring Security does not protect it at all",
+        "The application fails at startup because /reports has no chain",
+        "It is protected by HTTP Basic from the new chain"
+      ]
+    },
+    {
+      "text": "Two chains: @Order(1) securityMatcher(\"/api/**\") with permitAll(), and @Order(2) securityMatcher(\"/api/admin/**\") with hasRole(\"ADMIN\"). What does Spring do?",
+      "solutions": [
+        "It fails at startup because the admin chain will never be invoked",
+        "It logs a warning about overlapping matchers",
+        "Nothing: the application starts and /api/admin/** is public",
+        "It merges the two chains, so /api/admin/** needs ADMIN"
+      ]
+    }
+  ]
+}

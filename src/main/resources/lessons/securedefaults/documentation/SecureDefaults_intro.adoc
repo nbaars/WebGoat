@@ -1,0 +1,33 @@
+== Secure defaults you opt out of
+
+Many libraries and frameworks are _secure by default_. Jackson does not read external entities in
+XML, SnakeYAML refuses to create arbitrary classes, Spring Boot puts every request behind a login.
+But "by default" means: *on the default path*. As soon as you take over a piece of that path, the
+protection that came with it can disappear, without a warning, a failing test or a log line.
+
+There are two common ways to leave the default path:
+
+* a *constructor overload* that takes a lower-level object, such as a parser factory you created
+  yourself. The library assumes you configured that object, and uses it as it is;
+* your *own `@Bean`* that replaces one Spring Boot would have created. Boot backs off completely,
+  including the parts of its bean you did not mean to change.
+
+Nothing in the resulting code looks wrong. It is short, it compiles, the feature works and the tests
+are green. A reviewer sees a perfectly normal bean. Static analysis looks for parsers that are
+configured insecurely, but here the insecure object is handed to a library that does the parsing,
+so whether a tool connects the two depends on the tool and its rules. Don't count on it.
+
+In this lesson you exploit three such cases, each from a different library:
+
+. *Jackson XML*: a custom `XMLInputFactory` brings back XXE.
+. *SnakeYAML*: the "fix" for an error message lets a document create objects, and a raised limit
+  lets a tiny document grow into hundreds of millions of nodes.
+. *Spring Security*: your own filter chain replaces Boot's default, and two chains in the wrong
+  order make an admin API public.
+
+=== How this lesson differs from Security Misconfiguration
+
+The link:start.mvc#lesson/SecurityMisconfiguration.lesson[Security Misconfiguration] lesson is about
+*deployment*: default credentials, verbose errors, an exposed actuator. Here everything is about
+*code*: a developer writes a reasonable-looking bean, and loses a protection the framework was giving
+them for free.

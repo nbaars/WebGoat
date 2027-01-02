@@ -1,0 +1,48 @@
+== Case 3: Spring Security filter chains
+
+Add `spring-boot-starter-security` and every request needs a login: Spring Boot registers a default
+`SecurityFilterChain` with `anyRequest().authenticated()`, a login form and HTTP Basic
+(https://github.com/spring-projects/spring-boot/blob/cdbfc33cddc8d1809f6b8c343ce824c30aa5cb10/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/web/servlet/ServletWebSecurityAutoConfiguration.java#L62-L75[ServletWebSecurityAutoConfiguration]).
+
+That default is conditional on `@ConditionalOnMissingBean(SecurityFilterChain.class)`
+(https://github.com/spring-projects/spring-boot/blob/cdbfc33cddc8d1809f6b8c343ce824c30aa5cb10/module/spring-boot-security/src/main/java/org/springframework/boot/security/autoconfigure/web/servlet/DefaultServletWebSecurityCondition.java#L21-L36[DefaultServletWebSecurityCondition]).
+Declare *any* chain, even one that is only meant for your API, and the default is gone:
+
+[source,java]
+----
+@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+    return http.securityMatcher("/api/**")
+               .authorizeHttpRequests(a -> a.anyRequest().authenticated())
+               .httpBasic(withDefaults())
+               .build();
+}
+----
+
+Measured on Spring Boot 4.2: without this bean, `GET /other` answers `401`. With it, `/api/x` still
+answers `401`, but `GET /other` answers *`200`*. No chain matches `/other`, so Spring Security does
+not look at that request at all. Your bean did not add security to `+/api/**+`; it removed it from
+everything else.
+
+TIP: A chain without `securityMatcher` matches every request. If you need chains for parts of the
+application, end with one such catch-all chain that denies or authenticates, so nothing falls
+through.
+
+=== In the wild: Camunda 8 (CVE-2026-77232)
+
+In Camunda 8 the security filter chains only load when the Spring profile `consolidated-auth` is
+active. At startup, `DefaultAuthenticationInitializer` adds that profile for you, but it skipped
+that step as soon as `camunda.security.authentication.method` was set. A deployment that set the
+method to `basic` and also chose its own profiles (for example
+`SPRING_PROFILES_ACTIVE=broker,operate,tasklist`) started without any authentication filters.
+`GET /v2/topology`, `/v2/license` and `/v2/system/configuration` answered `200` without
+credentials.
+
+The operator did what looks like the secure thing, configuring an authentication method, and that
+switched the safety net off. Fixed in 8.8.49, 8.9.31 and 8.10.13
+(https://www.vulncheck.com/advisories/camunda-8-missing-authentication-when-authentication-method-is-set[VulnCheck advisory],
+https://codeant.ai/security-research/cve-2026-77232-camunda-authentication-profile-bypass[CodeAnt write-up]).
+
+The lesson for your own application: test security with the configuration you deploy, not only the
+default one. A test that calls every endpoint without credentials and expects `401` or `403` catches
+this, whatever the reason the chain is missing.

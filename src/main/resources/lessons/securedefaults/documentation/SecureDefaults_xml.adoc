@@ -1,0 +1,89 @@
+== Case 1: Jackson's XmlMapper and the input factory
+
+A team needs to import blog posts as XML. Jackson can read XML with the `jackson-dataformat-xml`
+module, and one of the first answers you find shows this bean:
+
+[source,java]
+----
+@Bean
+public ObjectMapper xmlMapper() {
+    return new XmlMapper(XMLInputFactory.newInstance());   // Jackson 2.x
+}
+----
+
+or, in Kotlin:
+
+[source,kotlin]
+----
+@Bean
+fun objectMapper(): ObjectMapper = XmlMapper(XMLInputFactory.newInstance())
+----
+
+It looks harmless: it is the standard StAX factory, passed to the standard mapper. But
+`XMLInputFactory.newInstance()` returns a factory with DTDs and external entities *switched on*,
+and Jackson only hardens a factory it creates *itself*. A better name for this constructor would
+have been `createUnsafeParser(...)`.
+
+=== What Jackson does on the default path
+
+`new XmlMapper()` creates a `new XmlFactory()`. The constructor of `XmlFactory` hardens the input
+factory, but only inside `if (xmlIn == null)`, the case where you did not pass one
+(https://github.com/FasterXML/jackson-dataformat-xml/blob/01e8245429e42596476fa0bc537d68189fa7a0db/src/main/java/com/fasterxml/jackson/dataformat/xml/XmlFactory.java#L113-L135[XmlFactory.java, Jackson 2.x]):
+
+[source,java]
+----
+if (xmlIn == null) {
+    xmlIn = StaxUtil.defaultInputFactory(getClass().getClassLoader());
+    // as per [dataformat-xml#190], disable external entity expansion by default
+    xmlIn.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, Boolean.FALSE);
+    // and ditto wrt [dataformat-xml#211], SUPPORT_DTD
+    xmlIn.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+}
+----
+
+These two lines were added in 2016 (Jackson 2.7.8, issues
+https://github.com/FasterXML/jackson-dataformat-xml/issues/190[#190] and
+https://github.com/FasterXML/jackson-dataformat-xml/issues/211[#211]). A factory you pass in skips
+them.
+
+Jackson 3, which Spring Boot 4 uses, removed `XmlMapper(XMLInputFactory)`, but `XmlFactory(XMLInputFactory)`
+is still public and still only hardens when it creates the factory
+(https://github.com/FasterXML/jackson-dataformat-xml/blob/9573a937c94c6c15fb439f52486272d814f7beb0/src/main/java/tools/jackson/dataformat/xml/XmlFactory.java#L90-L120[XmlFactory.java, Jackson 3.x]).
+So the Jackson 3 version of the trap is:
+
+[source,java]
+----
+new XmlMapper(new XmlFactory(XMLInputFactory.newInstance()))
+// or
+new XmlMapper(XmlFactory.builder().xmlInputFactory(XMLInputFactory.newInstance()).build())
+----
+
+=== What Spring does for you, until you declare your own bean
+
+When Spring builds the XML message converter itself, it passes in a _defensive_ factory:
+`StaxUtils.createDefensiveInputFactory()` switches off DTDs and external entities and sets an
+`XMLResolver` that resolves nothing
+(https://github.com/spring-projects/spring-framework/blob/0f5917c1f22796e71dfaba6b81f2afd563e2c64c/spring-core/src/main/java/org/springframework/util/xml/StaxUtils.java#L54-L70[StaxUtils.java];
+used by https://github.com/spring-projects/spring-framework/blob/0f5917c1f22796e71dfaba6b81f2afd563e2c64c/spring-web/src/main/java/org/springframework/http/converter/xml/JacksonXmlHttpMessageConverter.java[JacksonXmlHttpMessageConverter]).
+You never see this code. Declare your own mapper bean and it is gone.
+
+=== Measured
+
+WebGoat's authors ran each construction on Java 25 against a document whose DTD points to a local
+listener, and one with an external entity pointing to a file:
+
+[options="header",cols="5,2,2"]
+|===
+|Mapper | DTD fetched | File read
+|`new XmlMapper()`, `XmlMapper.builder().build()` | no | no
+|`new XmlMapper(new XmlFactory(XMLInputFactory.newInstance()))` | *yes* | *yes*
+|`XmlFactory.builder().xmlInputFactory(XMLInputFactory.newInstance())` | *yes* | *yes*
+|`new XmlFactory(StaxUtils.createDefensiveInputFactory())` | no | no
+|===
+
+The same holds for Jackson 2.21 with `new XmlMapper(XMLInputFactory.newInstance())`, with Woodstox
+(the StAX implementation `jackson-dataformat-xml` brings along) and with the JDK's own StAX parser.
+The listener received `GET /` with `User-Agent: Java/25.0.5.1`: the server fetched the DTD.
+The safe mappers do not fail on the `DOCTYPE`, they ignore it.
+
+For the XXE basics and payloads, see the link:start.mvc#lesson/XXE.lesson[XXE lesson].
