@@ -37,13 +37,20 @@ If `x + y > z`, you are already late. Patient records that must stay confidentia
 
 == Why now
 
-* *NIST* published the first post-quantum standards in August 2024. NIST IR 8547 (final, October 2026) deprecates RSA, ECDSA, EdDSA and (EC)DH after 2030 and disallows them after 2035, for every key size.
+* *NIST* published the first post-quantum standards in August 2024. On 30 December 2026 it brought the dates forward (https://csrc.nist.gov/projects/crypto-transitions[crypto transitions,window=_blank], which supersede NIST IR 8547): elliptic curves under 384 bits, such as P-256 and Ed25519, are deprecated now and disallowed after 31 December 2027; RSA and the larger curves are deprecated after 2028; quantum-vulnerable public-key algorithms are planned to be disallowed after 2032.
 * The *NSA* advised on 2 December 2026 an "immediate transition" for National Security Systems (https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/[press release,window=_blank]). Its reasons: adversaries are already collecting encrypted data, and frontier AI companies report discoveries that affect cryptographic systems in use. Its process: inventory, assess risk, triage and implement, with firmware signatures and hardware roots of trust first, because they are hard to update after purchase.
 * The *EU* asks all member states to start the transition by the end of 2026, and to move critical infrastructure as soon as possible, no later than the end of 2030 (https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography[European Commission,window=_blank]).
 
 == Recent developments: P-256 under pressure
 
-In December 2026 reports appeared that P-256, the most used elliptic curve, is weaker than expected against *classical* attacks, so without a quantum computer. The evidence is limited so far: an unnamed source (https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html[Bruce Schneier,window=_blank]), and an inference by https://words.filippo.io/nsa-advisory/[Filippo Valsorda,window=_blank] that a weakness might also affect Curve25519. The practical impact is unknown. https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security[NIST,window=_blank] has said it will publish a more aggressive timeline.
+In December 2026 reports appeared that P-256, the most used elliptic curve, is weaker than expected against *classical* attacks, so without a quantum computer. The evidence is limited so far: an unnamed source (https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html[Bruce Schneier,window=_blank]), and an inference by https://words.filippo.io/nsa-advisory/[Filippo Valsorda,window=_blank] that a weakness might also affect Curve25519. The practical impact is unknown. https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security[NIST,window=_blank] said it would publish a more aggressive timeline.
+
+On 30 December 2026 the US government followed up. A https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/[joint statement of ODNI, ONCD, NSA, CISA and NIST,window=_blank] lists the algorithms to move away from first:
+
+* *mitigate immediately*, as "the most vulnerable": DSA, deprecated Diffie-Hellman groups (such as IKE groups 22, 23 and 24) and pairing-based elliptic-curve cryptography;
+* *transition quickly*: prime-field elliptic curves other than P-384 and P-521, such as ECDH P-256, ECDSA P-256 and Ed25519.
+
+The statement does not say how much security these algorithms have lost. It does mean that "where do we use DSA, P-256 or Ed25519?" is now a question with a deadline, and only an inventory answers it.
 
 Organisations are not waiting for the details:
 

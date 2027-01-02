@@ -55,7 +55,7 @@ Making the algorithm configurable must not let an attacker choose it. The `alg` 
 
 == Check your own code
 
-* Where are algorithm names in the code? Search for `getInstance`, `RSA`, `SHA1` and `ECDSA`.
+* Where are algorithm names in the code? Search for `getInstance`, `RSA`, `SHA1` and `ECDSA`, or run a scanner such as Cryptogrep (see the migration steps). Every `Unknown` in its output is a place where the algorithm is decided at runtime.
 * What breaks when a signature grows from 64 or 256 bytes to 3309 bytes?
 * Can data signed with the old algorithm still be verified after the switch?
 * How long does rotating a key or certificate take, and when did you last do it?

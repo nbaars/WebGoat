@@ -10,7 +10,7 @@ Cryptography sits in so many places that you cannot fix it in a few days, the wa
 [cols="1,3,3",options="header"]
 |===
 |Step |What you do |Done when
-|1. Inventory |List every use of cryptography in a CBOM: algorithm, key size, owner, how long it must stay secret or trusted. |You can answer "where do we use RSA or ECC?" for every system.
+|1. Inventory |Scan your code (for example with Cryptogrep) and add configuration, certificates, dependencies and devices to a CBOM: algorithm, key size, owner, how long it must stay secret or trusted. |You can answer "where do we use RSA or ECC?" for every system.
 |2. Prioritise |Rank by Mosca and harvest now, decrypt later: long-lived secrets, roots of trust and long lead times first. |Every item has a wave: now, next or later.
 |3. Hybrid key exchange |Turn on `X25519MLKEM768` (TLS 1.3) and `mlkem768x25519-sha256` (SSH), with only P-384 as classical fallback. |No recorded traffic of sensitive systems uses a classical-only key exchange.
 |4. Certificates |Replace P-256 CA and server keys before 15 March 2027 (Chrome), renew to P-384 now, build a PKI that issues ML-DSA certificates next. |New roots and certificates can be issued with ML-DSA.
@@ -25,6 +25,35 @@ The sections below explain each step.
 
 Make a cryptographic bill of materials (CBOM): every protocol, library, certificate, key and stored ciphertext, with its algorithm, key size, owner and how long the data or the key must stay trusted. Look at TLS and SSH, but also at PKI, code and firmware signing, VPN/IPsec, tokens (JWT, SAML), backups, databases and the libraries your code uses. Scanners help, but configuration and code review find what they miss.
 
+=== From source code to CBOM
+
+For your own code, a scanner gives you a first list. https://github.com/trailofbits/cryptogrep[Cryptogrep,window=_blank] from Trail of Bits (https://blog.trailofbits.com/2026/12/23/its-10-p.m.-do-you-know-what-your-crypto-is-doing/[blog post,window=_blank], December 2026) is an open-source static analyser. It finds calls to 26 crypto libraries in nine languages, for Java the JDK (`java.security`, `javax.crypto`, `javax.net.ssl`) and Bouncy Castle. It classifies each use by algorithm and operation, and it can write SARIF for code scanning or a CycloneDX CBOM. The policy file comes with the Cryptogrep repository:
+
+[source,sh]
+----
+cryptogrep report algorithms src/main/java
+cryptogrep report policy --policy policies/quantum-vulnerable.json src/main/java
+cryptogrep scan --format cbom src/main/java > cbom.json
+----
+
+We ran it on WebGoat's own source (January 2027). With the `quantum-vulnerable` policy it finds, among others:
+
+[cols="2,2,1",options="header"]
+|===
+|Where |Algorithm |Key size
+|`CryptoUtil.java` (signing assignment of Cryptographic Basics) |RSA, `SHA256withRSA` |2048
+|`VirtualAuthenticator.java` (WebAuthn lesson) |ECDSA on P-256 |256
+|`WebAuthnSupport.java` |EC key from `secp256r1` |256
+|===
+
+That is a real result: two of the curves the 30 December statement says to "transition quickly" away from. But read the rest of the output too, because it teaches what a scanner cannot do:
+
+* *Unknown algorithms.* The code editor of this lesson calls `Signature.getInstance(algorithm(...))` with a name that the user types at runtime. The scanner lists the call, but as `Unknown`. An inventory item with an unknown algorithm needs a person who reads the code.
+* *Only libraries it knows.* It matches calls, types and constants of catalogued libraries. The RSA signatures that JJWT makes inside its own jar, a TLS setting in `application.properties`, or the algorithm of a certificate in a keystore are not in the source code, so they are not in this list.
+* *A point in time.* A CBOM from one scan is a snapshot. Run it in CI, so a new `getInstance("EC")` shows up in review, and the inventory stays current.
+
+So use the scanner for your code, and add configuration, certificates, dependencies, devices and vendors by hand, until every row has an owner.
+
 == 2. Prioritise
 
 Use Mosca and "harvest now, decrypt later":
@@ -32,6 +61,8 @@ Use Mosca and "harvest now, decrypt later":
 * first: key exchange for data that must stay secret for years, and long-lived roots of trust (CA roots, firmware and code signing);
 * then: things with a long lead time because something else depends on them;
 * later: short-lived signatures, such as session tokens that expire in minutes.
+
+Mosca is about the quantum computer. Deadlines can come earlier: after the 30 December 2026 statement, DSA and deprecated Diffie-Hellman groups go first, whatever their Mosca score, and P-256 and Ed25519 are disallowed by NIST after 31 December 2027, short-lived tokens included.
 
 == 3. Hybrid key exchange first
 
@@ -83,6 +114,8 @@ When someone asks whether the post-quantum migration is done, the honest answer 
 * make replacing a scheme a normal, tested update that needs no new hardware.
 
 == Further reading
+* https://blog.trailofbits.com/2026/12/23/its-10-p.m.-do-you-know-what-your-crypto-is-doing/[Trail of Bits: It's 10 p.m. Do you know what your crypto is doing? (Cryptogrep), window=_blank]
+* https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4687735/usg-follow-up-joint-statement-on-post-quantum-cryptography/[USG Follow-Up Joint Statement on Post-Quantum Cryptography (30 December 2026), window=_blank]
 * https://cirg.org/statements/1/[CIRG: Initial Assessment of Anthropic's Findings on Lattice Cryptography, window=_blank]
 
 * https://publications.tno.nl/publication/34643386/fXcPVHsX/TNO-2024-pqc-en.pdf[The PQC Migration Handbook (AIVD, CWI, TNO), window=_blank]
